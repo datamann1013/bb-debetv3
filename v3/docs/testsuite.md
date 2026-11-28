@@ -1,5 +1,8 @@
 # BBdebet v3 — Testplan
 
+> **Dette dokumentet er source of truth for test-suite.**
+> Hvis tester legges til, endres eller fjernes i koden, oppdater dette dokumentet.
+
 Refererer til `logic.md` for spesifikasjon. Hver test knyttes til en flow eller beslutning.
 
 ## Rammeverk

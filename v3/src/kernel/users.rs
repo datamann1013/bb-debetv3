@@ -1,0 +1,174 @@
+// Source of truth: v3/docs/testsuite.md > kernel::users
+use rust_decimal::Decimal;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct User {
+    pub id: i64,
+    pub username: String,
+    pub email: String,
+    pub balance: Decimal,
+    pub active: bool,
+    pub created_at: i64,
+}
+
+impl User {
+    pub fn new(id: i64, username: String, email: String) -> Self {
+        Self {
+            id,
+            username,
+            email,
+            balance: Decimal::ZERO,
+            active: true,
+            created_at: 0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct UserList {
+    users: Vec<User>,
+    next_id: i64,
+}
+
+impl UserList {
+    pub fn new() -> Self {
+        Self {
+            users: Vec::new(),
+            next_id: 1,
+        }
+    }
+
+    pub fn add(&mut self, username: &str, email: &str) -> &User {
+        let user = User::new(self.next_id, username.to_string(), email.to_string());
+        self.next_id += 1;
+        self.users.push(user);
+        self.users.last().unwrap()
+    }
+
+    pub fn find(&self, username: &str) -> Option<&User> {
+        self.users.iter().find(|u| u.username == username)
+    }
+
+    pub fn find_case_insensitive(&self, username: &str) -> Option<&User> {
+        self.users
+            .iter()
+            .find(|u| u.username.eq_ignore_ascii_case(username))
+    }
+
+    pub fn deactivate(&mut self, user_id: i64) {
+        todo!()
+    }
+
+    pub fn adjust_balance(&mut self, user_id: i64, delta: Decimal, reason: &str) {
+        todo!()
+    }
+
+    pub fn get_total_balance(&self) -> Decimal {
+        todo!()
+    }
+
+    pub fn get_total_debt(&self) -> Decimal {
+        todo!()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rust_decimal_macros::dec;
+
+    #[test]
+    fn test_add_user() {
+        let mut list = UserList::new();
+        let user = list.add("ola", "ola@example.com");
+        assert_eq!(user.username, "ola");
+        assert_eq!(user.email, "ola@example.com");
+    }
+
+    #[test]
+    fn test_find_user_by_name() {
+        let mut list = UserList::new();
+        list.add("ola", "ola@example.com");
+        let found = list.find("ola");
+        assert!(found.is_some());
+        assert_eq!(found.unwrap().username, "ola");
+    }
+
+    #[test]
+    fn test_find_user_case_insensitive() {
+        let mut list = UserList::new();
+        list.add("Ola", "ola@example.com");
+        let found = list.find_case_insensitive("ola");
+        assert!(found.is_some());
+    }
+
+    #[test]
+    fn test_find_nonexistent_user_returns_none() {
+        let list = UserList::new();
+        assert!(list.find("nobody").is_none());
+    }
+
+    #[test]
+    fn test_deactivate_user_preserves_sales_history() {
+        // Spec: deactivating should not remove the user, just mark inactive.
+        // Sales history references users — they must persist.
+        let mut list = UserList::new();
+        let user = list.add("ola", "ola@example.com");
+        let id = user.id;
+        list.deactivate(id);
+        let found = list.find("ola");
+        assert!(found.is_some(), "deactivated user must still exist");
+        assert!(!found.unwrap().active, "user should be marked inactive");
+    }
+
+    #[test]
+    #[ignore = "requires auth layer"]
+    fn test_deactivated_user_cannot_login() {
+        // Will be tested at HTTP layer once auth exists
+    }
+
+    #[test]
+    fn test_adjust_balance_positive() {
+        let mut list = UserList::new();
+        let user = list.add("ola", "ola@example.com");
+        let id = user.id;
+        list.adjust_balance(id, dec!(100.00), "innskudd");
+        let found = list.find("ola").unwrap();
+        assert_eq!(found.balance, dec!(100.00));
+    }
+
+    #[test]
+    fn test_adjust_balance_negative() {
+        let mut list = UserList::new();
+        let user = list.add("ola", "ola@example.com");
+        let id = user.id;
+        list.adjust_balance(id, dec!(-50.00), "kjøp");
+        let found = list.find("ola").unwrap();
+        assert_eq!(found.balance, dec!(-50.00));
+    }
+
+    #[test]
+    fn test_get_total_balance() {
+        let mut list = UserList::new();
+        let u1 = list.add("ola", "");
+        let id1 = u1.id;
+        list.adjust_balance(id1, dec!(100.00), "innskudd");
+        let u2 = list.add("kari", "");
+        let id2 = u2.id;
+        list.adjust_balance(id2, dec!(50.00), "innskudd");
+        assert_eq!(list.get_total_balance(), dec!(150.00));
+    }
+
+    #[test]
+    fn test_get_total_debt() {
+        // Spec: total debt = sum of negative balances only
+        let mut list = UserList::new();
+        let u1 = list.add("ola", "");
+        let id1 = u1.id;
+        list.adjust_balance(id1, dec!(-30.00), "kjøp");
+        let u2 = list.add("kari", "");
+        let id2 = u2.id;
+        list.adjust_balance(id2, dec!(50.00), "innskudd");
+        assert_eq!(list.get_total_debt(), dec!(-30.00));
+    }
+}

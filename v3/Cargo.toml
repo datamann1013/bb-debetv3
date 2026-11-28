@@ -1,0 +1,14 @@
+[package]
+name = "bbdebet3"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Digital debetbok for Biørneblæs' selvbetjente snacks- og kaffehjørne"
+
+[dependencies]
+rust_decimal = "1"
+
+[dev-dependencies]
+pretty_assertions = "1"
+rust_decimal_macros = "1"
+tempfile = "3"
