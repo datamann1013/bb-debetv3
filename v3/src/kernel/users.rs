@@ -55,20 +55,40 @@ impl UserList {
             .find(|u| u.username.eq_ignore_ascii_case(username))
     }
 
+    pub fn find_by_id(&self, user_id: i64) -> Option<&User> {
+        self.users.iter().find(|u| u.id == user_id)
+    }
+
+    /// Deactivate a user. No-op if user not found (defensive against stale ids).
     pub fn deactivate(&mut self, user_id: i64) {
-        todo!()
+        if let Some(user) = self.users.iter_mut().find(|u| u.id == user_id) {
+            user.active = false;
+        }
     }
 
-    pub fn adjust_balance(&mut self, user_id: i64, delta: Decimal, reason: &str) {
-        todo!()
+    /// Adjust a user's balance by `delta`. Panics if user not found — the caller
+    /// must have already verified the user exists.
+    pub fn adjust_balance(&mut self, user_id: i64, delta: Decimal, _reason: &str) {
+        let user = self
+            .users
+            .iter_mut()
+            .find(|u| u.id == user_id)
+            .unwrap_or_else(|| panic!("user {user_id} not found"));
+        user.balance += delta;
     }
 
+    /// Sum of all users' balances.
     pub fn get_total_balance(&self) -> Decimal {
-        todo!()
+        self.users.iter().map(|u| u.balance).sum()
     }
 
+    /// Sum of negative balances only. Returns a negative Decimal (or zero if no debt).
     pub fn get_total_debt(&self) -> Decimal {
-        todo!()
+        self.users
+            .iter()
+            .filter(|u| u.balance < Decimal::ZERO)
+            .map(|u| u.balance)
+            .sum()
     }
 }
 
