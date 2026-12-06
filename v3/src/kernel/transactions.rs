@@ -1,8 +1,20 @@
 // Source of truth: v3/docs/testsuite.md > kernel::transactions
+use std::sync::atomic::{AtomicI64, Ordering};
+
 use rust_decimal::Decimal;
 
 use super::inventory::Storage;
+use super::money;
 use super::users::UserList;
+
+// Module-level ID counters for sales and transactions.
+static NEXT_SALE_ID: AtomicI64 = AtomicI64::new(1);
+static NEXT_TX_ID: AtomicI64 = AtomicI64::new(1);
+
+/// Default glass-user rounding interval (round up to nearest 5 kr).
+fn default_glass_round() -> Decimal {
+    Decimal::from(5)
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sale {
@@ -34,6 +46,7 @@ pub struct Transaction {
     pub amount: Decimal,
 }
 
+/// An item held in a cart before purchase confirmation.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CartItem {
     pub product_id: i64,
@@ -55,7 +68,7 @@ pub enum PurchaseError {
 
 /// Process a purchase: decrement inventory (FIFO), debit user balance,
 /// log sale with category snapshot, log transaction.
-/// user_id = None for glass user (price rounded up).
+/// user_id = None for glass user (price rounded up to nearest 5 kr).
 pub fn new_purchase(
     storage: &mut Storage,
     users: &mut UserList,
@@ -63,13 +76,82 @@ pub fn new_purchase(
     product_id: i64,
     quantity: i32,
 ) -> Result<PurchaseResult, PurchaseError> {
-    todo!()
+    // Look up product — fail early if it doesn't exist.
+    let product = storage
+        .find_product_by_id(product_id)
+        .ok_or(PurchaseError::ProductNotFound)?;
+
+    // Get the oldest lot for pricing info.
+    let lot = storage
+        .first_lot_for_product(product_id)
+        .ok_or(PurchaseError::InsufficientStock)?;
+
+    let sell_price = lot.sell_price;
+    let buy_price = lot.buy_price;
+    let category_id = product.category_id;
+    let lot_id = lot.id;
+
+    // Check stock before attempting decrement.
+    if storage.get_count(product_id) < quantity {
+        return Err(PurchaseError::InsufficientStock);
+    }
+
+    // Glass user: round price up to nearest 5 kr.
+    let price_paid = if user_id.is_none() {
+        money::round_up_to_nearest(sell_price, default_glass_round())
+    } else {
+        sell_price
+    };
+
+    // Decrement inventory via FIFO. Returns the lot ids used.
+    let used_lot_ids = storage.decrement_fifo(product_id, quantity);
+    let _ = used_lot_ids; // lot_id already captured above
+
+    // Debit user balance (if not glass user).
+    let total_price = price_paid * Decimal::from(quantity);
+    if let Some(uid) = user_id {
+        if users.find_by_id(uid).is_none() {
+            return Err(PurchaseError::UserNotFound);
+        }
+        users.adjust_balance(uid, -total_price, "purchase");
+    }
+
+    let now = 0; // timestamp set by DB layer in real impl
+    let earnings = (price_paid - buy_price) * Decimal::from(quantity);
+
+    let sale = Sale {
+        id: NEXT_SALE_ID.fetch_add(1, Ordering::SeqCst),
+        timestamp: now,
+        user_id,
+        product_id,
+        lot_id,
+        price_paid,
+        earnings,
+        category_id_at_sale: category_id,
+    };
+
+    let transaction = Transaction {
+        id: NEXT_TX_ID.fetch_add(1, Ordering::SeqCst),
+        timestamp: now,
+        kind: TransactionKind::Purchase,
+        from_user_id: user_id,
+        to_user_id: None, // money goes to kiosk, not another user
+        amount: total_price,
+    };
+
+    Ok(PurchaseResult {
+        sales: vec![sale],
+        transactions: vec![transaction],
+    })
 }
 
 /// Return items in cart back to inventory (on shutdown/crash without confirmed purchase).
 /// Spec: beslutning C — v2 behavior.
 pub fn return_cart_to_inventory(storage: &mut Storage, cart: &[CartItem]) {
-    todo!()
+    for item in cart {
+        // Add the quantity back to the product's newest lot.
+        storage.add_to_newest_lot(item.product_id, item.quantity);
+    }
 }
 
 #[cfg(test)]

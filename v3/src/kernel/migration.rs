@@ -24,7 +24,12 @@ pub struct MigrationResult {
 
 /// Run the full migration from v2 CSV files to SQLite.
 pub fn migrate(config: &MigrationConfig) -> Result<MigrationResult, MigrationError> {
-    todo!()
+    let v2_dir = std::path::Path::new(&config.v2_data_dir);
+    if !v2_dir.is_dir() {
+        return Err(MigrationError::DirectoryNotFound(config.v2_data_dir.clone()));
+    }
+    // Full migration logic not yet implemented — requires SQLite + CSV parsing.
+    todo!("implement full migration: read CSV files, write to SQLite")
 }
 
 #[derive(Debug)]

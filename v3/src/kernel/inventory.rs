@@ -93,6 +93,29 @@ impl Storage {
         self.products.iter().find(|p| p.name == name)
     }
 
+    /// Find a product by id.
+    pub fn find_product_by_id(&self, product_id: i64) -> Option<&Product> {
+        self.products.iter().find(|p| p.id == product_id)
+    }
+
+    /// Find the oldest non-empty lot for a product (for reading its prices).
+    pub fn first_lot_for_product(&self, product_id: i64) -> Option<&InventoryLot> {
+        self.lots
+            .iter()
+            .filter(|l| l.product_id == product_id && l.count > 0)
+            .min_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)))
+    }
+
+    /// Add count back to a product's newest lot (for cart return).
+    pub fn add_to_newest_lot(&mut self, product_id: i64, count: i32) {
+        if let Some(lot) = self.lots.iter_mut()
+            .filter(|l| l.product_id == product_id)
+            .max_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)))
+        {
+            lot.count += count;
+        }
+    }
+
     /// Find all lots for a product, sorted oldest-first (FIFO order).
     /// Tiebreak on lot id since lots are added chronologically.
     fn lots_for_product_sorted(&self, product_id: i64) -> Vec<&InventoryLot> {
