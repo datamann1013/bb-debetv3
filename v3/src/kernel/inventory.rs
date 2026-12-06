@@ -41,8 +41,8 @@ impl Storage {
     pub fn add_product(
         &mut self,
         name: &str,
-        buy_price: Decimal,
-        sell_price: Decimal,
+        _buy_price: Decimal,
+        _sell_price: Decimal,
         pant: Decimal,
     ) -> Product {
         let product = Product {
@@ -117,7 +117,7 @@ impl Storage {
     }
 
     /// Find all lots for a product, sorted oldest-first (FIFO order).
-    /// Tiebreak on lot id since lots are added chronologically.
+    #[allow(dead_code)]
     fn lots_for_product_sorted(&self, product_id: i64) -> Vec<&InventoryLot> {
         let mut lots: Vec<&InventoryLot> = self
             .lots

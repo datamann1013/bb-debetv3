@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Login — BBdebet{% endblock %}
+{% block content %}
+<h1>BBdebet</h1>
+<form method="post" action="/login">
+    <input type="text" name="username" placeholder="Brukernavn" autofocus
+           style="font-size: 1.2rem; padding: 0.5rem; width: 200px;">
+    <button type="submit">Logg inn</button>
+</form>
+{% if let Some(e) = error %}
+<p class="error">{{ e }}</p>
+{% endif %}
+<p><a href="/admin">Admin</a></p>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin: Lager — BBdebet{% endblock %}
+{% block content %}
+<div class="nav">
+    <a href="/admin/storage">Lager</a>
+    <a href="/">Kiosk</a>
+    <form method="post" action="/logout" style="display: inline;">
+        <button type="submit">Logg ut</button>
+    </form>
+</div>
+
+<h1>Lager</h1>
+<table>
+    <tr><th>Produkt</th><th>Pris</th><th>Antall</th><th>Status</th></tr>
+    {% for product in products %}
+    <tr>
+        <td>{{ product.name }}</td>
+        <td>{{ product.sell_price }}</td>
+        <td>{{ product.count }}</td>
+        <td>{% if product.disabled %}Tom{% else %}På lager{% endif %}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

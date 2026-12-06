@@ -8,8 +8,15 @@ description = "Digital debetbok for Biørneblæs' selvbetjente snacks- og kaffeh
 [dependencies]
 rust_decimal = "1"
 strsim = "0.11"
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+askama = "0.12"
+serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
 pretty_assertions = "1"
 rust_decimal_macros = "1"
 tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+headless_chrome = "1"

@@ -1,0 +1,16 @@
+<div id="cart" class="cart">
+    {% if !cart_items.is_empty() %}
+    <h3>Handlekurv</h3>
+    <ul>
+        {% for item in cart_items %}
+        <li>{{ item.name }} × {{ item.quantity }} — {{ item.line_total }}</li>
+        {% endfor %}
+    </ul>
+    <p><b>Total: {{ cart_total }}</b></p>
+    <form method="post" action="/purchase/confirm">
+        <button type="submit">Bekreft kjøp</button>
+    </form>
+    {% else %}
+    <p>Handlekurven er tom</p>
+    {% endif %}
+</div>
