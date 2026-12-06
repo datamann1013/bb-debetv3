@@ -7,6 +7,7 @@ description = "Digital debetbok for Biørneblæs' selvbetjente snacks- og kaffeh
 
 [dependencies]
 rust_decimal = "1"
+strsim = "0.11"
 
 [dev-dependencies]
 pretty_assertions = "1"

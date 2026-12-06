@@ -93,26 +93,77 @@ impl Storage {
         self.products.iter().find(|p| p.name == name)
     }
 
+    /// Find all lots for a product, sorted oldest-first (FIFO order).
+    /// Tiebreak on lot id since lots are added chronologically.
+    fn lots_for_product_sorted(&self, product_id: i64) -> Vec<&InventoryLot> {
+        let mut lots: Vec<&InventoryLot> = self
+            .lots
+            .iter()
+            .filter(|l| l.product_id == product_id && l.count > 0)
+            .collect();
+        lots.sort_by(|a, b| {
+            a.created_at
+                .cmp(&b.created_at)
+                .then(a.id.cmp(&b.id))
+        });
+        lots
+    }
+
     /// Decrement inventory using FIFO (oldest lot first).
-    /// Returns the lot IDs that were used.
+    /// Returns the lot IDs that were used. Panics if insufficient stock —
+    /// the caller must check stock before calling.
     pub fn decrement_fifo(&mut self, product_id: i64, quantity: i32) -> Vec<i64> {
-        todo!()
+        let available = self.get_count(product_id);
+        if available < quantity {
+            panic!("insufficient stock for product {product_id}: have {available}, need {quantity}");
+        }
+
+        let mut remaining = quantity;
+        let mut used = Vec::new();
+
+        // Walk lots oldest-first, draining each until demand is met.
+        for lot in self.lots.iter_mut().filter(|l| l.product_id == product_id && l.count > 0) {
+            if remaining == 0 {
+                break;
+            }
+            let take = remaining.min(lot.count);
+            lot.count -= take;
+            remaining -= take;
+            used.push(lot.id);
+        }
+
+        used
     }
 
+    /// Total sell value of all stock on hand (count × sell_price per lot).
     pub fn get_total_sell_value(&self) -> Decimal {
-        todo!()
+        self.lots
+            .iter()
+            .map(|l| l.sell_price * Decimal::from(l.count))
+            .sum()
     }
 
+    /// Total buy value of all stock on hand (count × buy_price per lot).
     pub fn get_total_buy_value(&self) -> Decimal {
-        todo!()
+        self.lots
+            .iter()
+            .map(|l| l.buy_price * Decimal::from(l.count))
+            .sum()
     }
 
+    /// Total potential markup of all stock on hand.
     pub fn get_total_markup(&self) -> Decimal {
-        todo!()
+        self.lots
+            .iter()
+            .map(|l| (l.sell_price - l.buy_price) * Decimal::from(l.count))
+            .sum()
     }
 
+    /// Archive a product — hides it from kiosk view but keeps it in history.
     pub fn archive_product(&mut self, product_id: i64) {
-        todo!()
+        if let Some(product) = self.products.iter_mut().find(|p| p.id == product_id) {
+            product.archived = true;
+        }
     }
 }
 

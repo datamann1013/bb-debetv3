@@ -1,12 +1,13 @@
 // Source of truth: v3/docs/testsuite.md > kernel::ledger
 use rust_decimal::Decimal;
 
+/// A bookkeeping account (e.g. Kontanter 1900, Svinn 8000).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Account {
     pub name: String,
     pub number: i32,
-    pub is_balance: bool,
-    pub is_cash: bool,
+    pub is_balance: bool, // balance sheet vs result account
+    pub is_cash: bool,   // cash-type account (for cash counting)
 }
 
 impl Account {
@@ -20,6 +21,7 @@ impl Account {
     }
 }
 
+/// Type of ledger entry — determines which accounts it touches.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LedgerEntryKind {
     Utlegg,
@@ -31,6 +33,7 @@ pub enum LedgerEntryKind {
     Oreavrunding,
 }
 
+/// A double-entry movement: amount moves from one account to another.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LedgerEntry {
     pub id: i64,
@@ -42,13 +45,14 @@ pub struct LedgerEntry {
     pub comment: String,
 }
 
+/// Result of a physical cash count vs expected amount.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CashCount {
     pub id: i64,
     pub timestamp: i64,
     pub counted: Decimal,
     pub expected: Decimal,
-    pub diff: Decimal,
+    pub diff: Decimal, // counted - expected; positive = surplus, negative = missing
 }
 
 #[derive(Debug, Clone, Default)]
@@ -67,6 +71,7 @@ impl Ledger {
         }
     }
 
+    /// Record a ledger entry moving `amount` from one account to another.
     pub fn add_entry(
         &mut self,
         from_account: i32,
@@ -89,6 +94,7 @@ impl Ledger {
         self.entries.last().unwrap()
     }
 
+    /// Record a cash count; diff is computed automatically.
     pub fn add_cash_count(&mut self, counted: Decimal, expected: Decimal) -> &CashCount {
         let cc = CashCount {
             id: self.next_id,
@@ -110,7 +116,7 @@ impl Ledger {
         &self.cash_counts
     }
 
-    /// Standard accounts (same as v2).
+    /// Standard chart of accounts (same as v2).
     pub fn default_accounts() -> Vec<Account> {
         vec![
             Account::new("Varebeholdning", 1400, true, false),

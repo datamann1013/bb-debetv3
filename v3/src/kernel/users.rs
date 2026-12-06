@@ -6,7 +6,7 @@ pub struct User {
     pub id: i64,
     pub username: String,
     pub email: String,
-    pub balance: Decimal,
+    pub balance: Decimal, // negative = owes money (debetbok)
     pub active: bool,
     pub created_at: i64,
 }
@@ -38,6 +38,7 @@ impl UserList {
         }
     }
 
+    /// Add a new user, returns a reference to the created user.
     pub fn add(&mut self, username: &str, email: &str) -> &User {
         let user = User::new(self.next_id, username.to_string(), email.to_string());
         self.next_id += 1;
@@ -45,16 +46,19 @@ impl UserList {
         self.users.last().unwrap()
     }
 
+    /// Find a user by exact username match.
     pub fn find(&self, username: &str) -> Option<&User> {
         self.users.iter().find(|u| u.username == username)
     }
 
+    /// Find a user by case-insensitive username match.
     pub fn find_case_insensitive(&self, username: &str) -> Option<&User> {
         self.users
             .iter()
             .find(|u| u.username.eq_ignore_ascii_case(username))
     }
 
+    /// Find a user by id.
     pub fn find_by_id(&self, user_id: i64) -> Option<&User> {
         self.users.iter().find(|u| u.id == user_id)
     }
@@ -77,7 +81,7 @@ impl UserList {
         user.balance += delta;
     }
 
-    /// Sum of all users' balances.
+    /// Sum of all users' balances (positive + negative).
     pub fn get_total_balance(&self) -> Decimal {
         self.users.iter().map(|u| u.balance).sum()
     }

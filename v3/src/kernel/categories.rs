@@ -1,6 +1,8 @@
 // Source of truth: v3/docs/testsuite.md > kernel::categories
 use std::collections::HashMap;
 
+use strsim::normalized_levenshtein;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Category {
     pub id: i64,
@@ -24,8 +26,8 @@ impl CategoryDict {
         }
     }
 
+    /// Create a category, or return the existing one if the name is taken.
     pub fn create_category(&mut self, name: &str, color: &str) -> Category {
-        // Spec: creating a duplicate returns the existing one
         if let Some(pos) = self.categories.iter().position(|c| c.name == name) {
             return self.categories[pos].clone();
         }
@@ -39,16 +41,19 @@ impl CategoryDict {
         cat
     }
 
+    /// Map a product name to a category.
     pub fn assign_product_to_category(&mut self, product_name: &str, category_id: i64) {
         self.product_to_category
             .insert(product_name.to_string(), category_id);
     }
 
+    /// Look up the category assigned to a product name.
     pub fn get_product_category(&self, product_name: &str) -> Option<&Category> {
         let cat_id = self.product_to_category.get(product_name)?;
         self.categories.iter().find(|c| c.id == *cat_id)
     }
 
+    /// List all product names assigned to a given category.
     pub fn get_products_in_category(&self, category_id: i64) -> Vec<String> {
         self.product_to_category
             .iter()
@@ -57,16 +62,39 @@ impl CategoryDict {
             .collect()
     }
 
+    /// Remove a category and all its product mappings.
     pub fn delete_category(&mut self, category: &Category) {
-        todo!()
+        // Remove all product → category mappings for this category.
+        self.product_to_category
+            .retain(|_, &mut cid| cid != category.id);
+        self.categories.retain(|c| c.id != category.id);
     }
 
+    /// Rename a category in place. Products keep their mapping via id.
     pub fn rename_category(&mut self, category_id: i64, new_name: &str) {
-        todo!()
+        if let Some(cat) = self.categories.iter_mut().find(|c| c.id == category_id) {
+            cat.name = new_name.to_string();
+        }
     }
 
+    /// Fuzzy-find product names that match the query.
+    /// Matches if the query is a case-insensitive substring, or
+    /// if the normalized Levenshtein similarity is above 0.6.
     pub fn fuzzy_find(&self, product_name: &str) -> Vec<String> {
-        todo!()
+        let query = product_name.to_lowercase();
+        self.product_to_category
+            .keys()
+            .filter(|name| {
+                let lower = name.to_lowercase();
+                // Fast path: substring match catches partial typing.
+                if lower.contains(&query) {
+                    return true;
+                }
+                // Slow path: fuzzy match catches typos.
+                normalized_levenshtein(&query, &lower) > 0.6
+            })
+            .cloned()
+            .collect()
     }
 }
 
@@ -113,11 +141,12 @@ mod tests {
     #[test]
     fn test_get_products_in_category() {
         let mut dict = CategoryDict::new();
-        let cat = dict.create_category("Drikke", "#FF0000");
-        dict.assign_product_to_category("Cola", cat.id);
-        dict.assign_product_to_category("Fanta", cat.id);
-        dict.assign_product_to_category("Snickers", cat.id);
-        let products = dict.get_products_in_category(cat.id);
+        let drinks = dict.create_category("Drikke", "#FF0000");
+        let snacks = dict.create_category("Snacks", "#00FF00");
+        dict.assign_product_to_category("Cola", drinks.id);
+        dict.assign_product_to_category("Fanta", drinks.id);
+        dict.assign_product_to_category("Snickers", snacks.id);
+        let products = dict.get_products_in_category(drinks.id);
         assert_eq!(products.len(), 2);
         assert!(products.contains(&"Cola".to_string()));
         assert!(products.contains(&"Fanta".to_string()));
