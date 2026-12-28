@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kategorier — BBdebet Admin</title>
+  <link rel="stylesheet" href="../../static/css/pico.min.css">
+  <link rel="stylesheet" href="shared/design-system.css">
+</head>
+<body class="admin">
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12.6 2c.6 3.2-1.6 5-3.1 6.6C8 10.2 7 12 7 14a5 5 0 0 0 10 0c0-1.6-.7-3.2-1.9-4.4-.5.8-1.2 1.4-2 1.6.8-2.4.7-5.7-.5-9.2z"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">BBdebet</span>
+          <span class="brand-sub">Admin</span>
+        </span>
+      </a>
+
+      <nav class="nav-group" aria-label="Kiosk">
+        <span class="nav-label">Kiosk</span>
+        <a class="nav-link" href="admin-sales.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg> Salgshistorikk</a>
+        <a class="nav-link" href="admin-storage.html"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> Lager</a>
+        <a class="nav-link" href="admin-users.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3-5.5 6.5-5.5s6 1.9 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.8.8 2.8 2.6 3 5.2"/></svg> Brukere</a>
+        <a class="nav-link active" href="admin-categories.html"><svg viewBox="0 0 24 24"><path d="M20 12.5 12.5 20 4 11.5V4h7.5L20 12.5z"/><circle cx="8" cy="8" r="1.3"/></svg> Kategorier</a>
+        <a class="nav-link" href="admin-accounting.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg> Regnskap</a>
+        <a class="nav-link" href="admin-stocktaking.html"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12l2.3 2.3 4.2-4.2"/></svg> Varetelling</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="System">
+        <span class="nav-label">System</span>
+        <a class="nav-link" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg> Eksport</a>
+        <a class="nav-link" href="admin-settings.html"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg> Innstillinger</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="nav-link" href="purchase.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg> Til kiosken</a>
+        <a class="nav-link" href="login.html"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Logg ut</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Kategorier</h1>
+          <p class="page-sub">Farger og gruppering av varer</p>
+        </div>
+      </header>
+
+      <div class="callout" style="margin-bottom: 1.25rem;">
+        <span><strong>Kategorier overalt.</strong> Fargen styrer stripen på varene i kiosken, og kategorien brukes til filtrering i lager, salgshistorikk, regnskap og eksport.</span>
+      </div>
+
+      <div class="admin-cols">
+        <div class="stack">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Farge</th>
+                  <th>Kategori</th>
+                  <th class="num">Varer</th>
+                  <th class="num">Handling</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="cat-dot" style="--c: var(--cat-blue); width: 18px; height: 18px;"></span></td>
+                  <td class="strong">Drikke</td>
+                  <td class="num">4</td>
+                  <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-ghost btn-sm">Slett</button></div></td>
+                </tr>
+                <tr>
+                  <td><span class="cat-dot" style="--c: var(--cat-amber); width: 18px; height: 18px;"></span></td>
+                  <td class="strong">Snacks</td>
+                  <td class="num">2</td>
+                  <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-ghost btn-sm">Slett</button></div></td>
+                </tr>
+                <tr>
+                  <td><span class="cat-dot" style="--c: var(--cat-green); width: 18px; height: 18px;"></span></td>
+                  <td class="strong">Godteri</td>
+                  <td class="num muted">0</td>
+                  <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-ghost btn-sm">Slett</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Varer uten kategori</h3>
+              <span class="badge badge-neutral">0 varer</span>
+            </div>
+            <div class="card-body">
+              <p class="page-sub">Alle varer har en kategori. Nye varer får et automatisk fuzzy-forslag ut fra varenavnet.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Ny kategori</h3>
+          </div>
+          <div class="card-body">
+            <form>
+              <div class="field">
+                <label for="cat-name">Navn</label>
+                <input id="cat-name" type="text" placeholder="F.eks. Pålegg">
+              </div>
+              <div class="field" style="margin-top: 1rem;">
+                <label>Farge</label>
+                <div class="swatches" role="radiogroup" aria-label="Velg farge">
+                  <button type="button" class="swatch selected" style="--c: var(--cat-blue)" aria-label="Blå"></button>
+                  <button type="button" class="swatch" style="--c: var(--cat-amber)" aria-label="Gul"></button>
+                  <button type="button" class="swatch" style="--c: var(--cat-green)" aria-label="Grønn"></button>
+                  <button type="button" class="swatch" style="--c: var(--cat-purple)" aria-label="Lilla"></button>
+                  <button type="button" class="swatch" style="--c: var(--cat-pink)" aria-label="Rosa"></button>
+                  <button type="button" class="swatch" style="--c: var(--cat-teal)" aria-label="Turkis"></button>
+                  <button type="button" class="swatch" style="--c: var(--cat-orange)" aria-label="Oransje"></button>
+                  <button type="button" class="swatch" style="--c: var(--cat-slate)" aria-label="Grå"></button>
+                </div>
+                <div class="hint">Brukes som kantfarge på varen i kiosken.</div>
+              </div>
+              <div class="field" style="margin-top: 1rem;">
+                <label for="cat-color">Hex</label>
+                <input id="cat-color" type="text" value="#3b82f6" spellcheck="false">
+              </div>
+              <button type="button" class="btn btn-yellow btn-block" style="margin-top: 1.25rem;">Opprett kategori</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

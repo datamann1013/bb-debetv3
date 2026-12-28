@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Admin: Brukere — BBdebet{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block content %}
+<div class="admin-shell">
+    {% include "partials/admin_sidebar.html" %}
+
+    <main class="admin-main">
+        <header class="page-head">
+            <div>
+                <h1 class="page-title">Brukere</h1>
+                <p class="page-sub">Medlemmer, saldoer og status</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-yellow" href="/admin/users/new">+ Ny bruker</a>
+            </div>
+        </header>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-label">Aktive brukere</div>
+                <div class="stat-value">{{ active_count }}</div>
+                <div class="stat-sub">av {{ users.len() }} totalt</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">Til gode</div>
+                <div class="stat-value positive">{{ credit_total }}</div>
+                <div class="stat-sub">Sum positive saldoer</div>
+            </div>
+            <div class="stat-card red">
+                <div class="stat-label">Skylder</div>
+                <div class="stat-value negative">{{ debt_total }}</div>
+                <div class="stat-sub">Sum negative saldoer</div>
+            </div>
+            <div class="stat-card yellow">
+                <div class="stat-label">Netto</div>
+                <div class="stat-value">{{ net_total }}</div>
+                <div class="stat-sub">Alle saldoer</div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table" style="min-width: 820px;">
+                <thead>
+                    <tr>
+                        <th>Bruker</th>
+                        <th class="num">Saldo</th>
+                        <th>Status</th>
+                        <th>Siste kjøp</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <span class="cell-main">
+                                <span class="avatar{% if !user.active %} muted{% endif %}">{{ user.initial }}</span>
+                                <span>
+                                    <span class="cell-title">{{ user.username }}</span>
+                                    {% if !user.email.is_empty() %}<span class="cell-sub" style="display: block;">{{ user.email }}</span>{% endif %}
+                                </span>
+                            </span>
+                        </td>
+                        <td class="num strong{% if user.negative %}" style="color: var(--st-red);{% else %}" style="color: var(--st-green-bright);{% endif %}">{{ user.balance }}</td>
+                        <td>
+                            {% if user.active %}
+                            <span class="badge badge-success">Aktiv</span>
+                            {% else %}
+                            <span class="badge badge-neutral">Deaktivert</span>
+                            {% endif %}
+                        </td>
+                        <td class="muted">{{ user.last_purchase }}</td>
+                        <td class="num">
+                            <div class="row-actions">
+                                <a class="btn btn-secondary btn-sm" href="/admin/users/{{ user.id }}/edit">Endre</a>
+                                {% if user.active %}
+                                <form method="post" action="/admin/users/{{ user.id }}/deactivate">
+                                    <button type="submit" class="btn btn-ghost btn-sm">Deaktiver</button>
+                                </form>
+                                {% else %}
+                                <form method="post" action="/admin/users/{{ user.id }}/activate">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Aktiver</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

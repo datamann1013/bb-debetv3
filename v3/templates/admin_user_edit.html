@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Endre bruker — BBdebet{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block content %}
+<div class="admin-shell">
+    {% include "partials/admin_sidebar.html" %}
+
+    <main class="admin-main">
+        <header class="page-head">
+            <div>
+                <h1 class="page-title">{{ username }}</h1>
+                <p class="page-sub">Endre bruker, juster saldo eller deaktiver</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-ghost" href="/admin/users">← Tilbake</a>
+            </div>
+        </header>
+
+        {% if let Some(e) = error %}
+        <div class="callout warn" role="alert" style="margin-bottom: 1rem;"><span>{{ e }}</span></div>
+        {% endif %}
+
+        <div class="admin-cols">
+            <div class="stack">
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Bruker</h2></div>
+                    <div class="card-body">
+                        <form method="post" action="/admin/users/{{ id }}/edit">
+                            <div class="field">
+                                <label for="username">Brukernavn</label>
+                                <input type="text" id="username" name="username" value="{{ username }}" required>
+                            </div>
+                            <div class="field" style="margin-top: 1rem;">
+                                <label for="email">E-post <span style="text-transform: none; font-weight: 400;">(valgfritt)</span></label>
+                                <input type="email" id="email" name="email" value="{{ email }}">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Lagre endringer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Juster saldo</h2></div>
+                    <div class="card-body">
+                        <p style="margin-bottom: .8rem; font-size: .85rem;">
+                            Nåværende saldo:
+                            <strong style="font-size: 1.1rem; color: {% if negative %}var(--st-red){% else %}var(--st-green-bright){% endif %};">{{ balance }}</strong>
+                        </p>
+                        <form method="post" action="/admin/users/{{ id }}/balance">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="amount">Beløp</label>
+                                    <input type="text" id="amount" name="amount" placeholder="50,00 eller -25" required>
+                                    <p class="hint">Negativt beløp reduserer saldoen.</p>
+                                </div>
+                                <div class="field">
+                                    <label for="reason">Årsak</label>
+                                    <input type="text" id="reason" name="reason" placeholder="f.eks. innskudd" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-yellow">Juster saldo</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card danger-card">
+                    <div class="card-head"><h2 class="card-title">Status</h2></div>
+                    <div class="card-body">
+                        <div class="danger-zone">
+                            <span>Deaktiverte brukere kan ikke logge inn, men beholdes i salgshistorikken.</span>
+                            {% if active %}
+                            <form method="post" action="/admin/users/{{ id }}/deactivate">
+                                <button type="submit" class="btn btn-danger">Deaktiver bruker</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="/admin/users/{{ id }}/activate">
+                                <button type="submit" class="btn btn-primary">Aktiver bruker</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

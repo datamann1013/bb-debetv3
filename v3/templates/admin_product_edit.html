@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Endre vare — BBdebet{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block content %}
+<div class="admin-shell">
+    {% include "partials/admin_sidebar.html" %}
+
+    <main class="admin-main">
+        <header class="page-head">
+            <div>
+                <h1 class="page-title">{{ name }}</h1>
+                <p class="page-sub">Endre vare, legg inn vareinnskudd eller arkiver</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-ghost" href="/admin/storage">← Tilbake</a>
+            </div>
+        </header>
+
+        {% if let Some(e) = error %}
+        <div class="callout warn" role="alert" style="margin-bottom: 1rem;"><span>{{ e }}</span></div>
+        {% endif %}
+
+        <div class="admin-cols">
+            <div class="stack">
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Vare</h2></div>
+                    <div class="card-body">
+                        <form method="post" action="/admin/storage/{{ id }}/edit">
+                            <div class="form-grid">
+                                <div class="field span-2">
+                                    <label for="name">Navn</label>
+                                    <input type="text" id="name" name="name" value="{{ name }}" required>
+                                </div>
+                                <div class="field">
+                                    <label for="category">Kategori</label>
+                                    <select id="category" name="category">
+                                        <option value="">Ingen kategori</option>
+                                        {% for cat in categories %}
+                                        <option value="{{ cat.id }}"{% if cat.id == selected_category %} selected{% endif %}>{{ cat.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="pant">Pant</label>
+                                    <input type="text" id="pant" name="pant" value="{{ pant }}">
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Lagre endringer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Nytt vareinnskudd</h2></div>
+                    <div class="card-body">
+                        <form method="post" action="/admin/storage/{{ id }}/lot">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="lot_buy_price">Innkjøpspris</label>
+                                    <input type="text" id="lot_buy_price" name="buy_price" placeholder="10,00" required>
+                                </div>
+                                <div class="field">
+                                    <label for="lot_sell_price">Salgspris</label>
+                                    <input type="text" id="lot_sell_price" name="sell_price" placeholder="15,00" required>
+                                    <p class="hint">Ny pris gjelder bare dette lot — historikk beholdes.</p>
+                                </div>
+                                <div class="field">
+                                    <label for="lot_count">Antall</label>
+                                    <input type="text" id="lot_count" name="count" placeholder="0" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-yellow">Legg inn</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card danger-card">
+                    <div class="card-head"><h2 class="card-title">Arkiver</h2></div>
+                    <div class="card-body">
+                        <div class="danger-zone">
+                            <span>Arkivert vare skjules fra kiosken, men beholdes i salgshistorikken.</span>
+                            {% if !archived %}
+                            <form method="post" action="/admin/storage/{{ id }}/archive">
+                                <button type="submit" class="btn btn-danger">Arkiver vare</button>
+                            </form>
+                            {% else %}
+                            <span class="badge badge-neutral">Arkivert</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="card">
+                <div class="card-head"><h2 class="card-title">Lagerlot</h2></div>
+                <div class="table-wrap" style="border: none; border-radius: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Innkjøp</th><th>Salg</th><th class="num">Antall</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for lot in lots %}
+                            <tr>
+                                <td>{{ lot.buy_price }}</td>
+                                <td>{{ lot.sell_price }}</td>
+                                <td class="num strong">{{ lot.count }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if lots.is_empty() %}
+                            <tr><td colspan="3" class="muted">Ingen lot registrert</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </aside>
+        </div>
+    </main>
+</div>
+{% endblock %}

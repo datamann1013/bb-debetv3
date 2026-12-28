@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kjøp — BBdebet</title>
+  <link rel="stylesheet" href="../../static/css/pico.min.css">
+  <link rel="stylesheet" href="shared/design-system.css">
+</head>
+<body class="kiosk">
+  <header class="kiosk-header">
+    <a class="brand" href="#">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12.6 2c.6 3.2-1.6 5-3.1 6.6C8 10.2 7 12 7 14a5 5 0 0 0 10 0c0-1.6-.7-3.2-1.9-4.4-.5.8-1.2 1.4-2 1.6.8-2.4.7-5.7-.5-9.2z"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">BBdebet</span>
+        <span class="brand-sub">Biørneblæs' snacks- og kaffehjørne</span>
+      </span>
+    </a>
+
+    <div class="kiosk-user">
+      <div class="user-block">
+        <span class="who">Innlogget som <b>ola</b></span>
+        <span class="who">Auto-utlogging om 60 sek</span>
+      </div>
+      <div class="balance-pill">
+        <span class="label">Saldo</span>
+        <span class="amount negative">-55,00 kr</span>
+      </div>
+      <form style="margin: 0;">
+        <button type="submit" class="btn btn-secondary">Logg ut</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="kiosk-main">
+    <div>
+      <section class="section favorites">
+        <div class="section-head">
+          <h2 class="section-title"><span class="star">★</span> Favoritter</h2>
+          <span class="section-note">Dine mest kjøpte varer</span>
+        </div>
+        <div class="product-grid">
+          <button type="button" class="product-card" style="--cat: var(--cat-blue);">
+            <span class="product-name">Cola</span>
+            <span class="product-bottom">
+              <span class="product-price">15,00 kr</span>
+              <span class="product-stock">2 på lager</span>
+            </span>
+          </button>
+          <button type="button" class="product-card" style="--cat: var(--cat-amber);">
+            <span class="product-name">Snickers</span>
+            <span class="product-bottom">
+              <span class="product-price">10,00 kr</span>
+              <span class="product-stock">3 på lager</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">Alle varer</h2>
+          <span class="section-note">6 varer</span>
+        </div>
+        <div class="product-grid">
+          <button type="button" class="product-card" style="--cat: var(--cat-blue);">
+            <span class="product-name">Cola</span>
+            <span class="product-bottom">
+              <span class="product-price">15,00 kr</span>
+              <span class="product-stock">2 på lager</span>
+            </span>
+          </button>
+          <button type="button" class="product-card" disabled style="--cat: var(--cat-blue);">
+            <span class="tom-badge">Tom</span>
+            <span class="product-name">Fanta</span>
+            <span class="product-bottom">
+              <span class="product-price">15,00 kr</span>
+              <span class="product-stock">0 på lager</span>
+            </span>
+          </button>
+          <button type="button" class="product-card" style="--cat: var(--cat-amber);">
+            <span class="product-name">Snickers</span>
+            <span class="product-bottom">
+              <span class="product-price">10,00 kr</span>
+              <span class="product-stock">3 på lager</span>
+            </span>
+          </button>
+          <button type="button" class="product-card" style="--cat: var(--cat-amber);">
+            <span class="product-name">Potetgull salt</span>
+            <span class="product-bottom">
+              <span class="product-price">20,00 kr</span>
+              <span class="product-stock">4 på lager</span>
+            </span>
+          </button>
+          <button type="button" class="product-card" style="--cat: var(--cat-blue);">
+            <span class="product-name">Kaffe</span>
+            <span class="product-bottom">
+              <span class="product-price">10,00 kr</span>
+              <span class="product-stock">18 på lager</span>
+            </span>
+          </button>
+          <button type="button" class="product-card" style="--cat: var(--cat-blue);">
+            <span class="product-name">Solo</span>
+            <span class="product-bottom">
+              <span class="product-price">15,00 kr</span>
+              <span class="product-stock">5 på lager</span>
+            </span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="kiosk-side">
+      <section class="cart-card">
+        <div class="cart-head">
+          <h3>Handlekurv</h3>
+          <span class="count-pill">2</span>
+        </div>
+        <div class="cart-items">
+          <div class="cart-item">
+            <span class="qty">1×</span>
+            <span class="info">
+              <span class="name">Cola</span>
+              <span class="unit">15,00 kr per stk</span>
+            </span>
+            <span class="line-total">15,00 kr</span>
+            <button type="button" class="remove" aria-label="Fjern Cola">×</button>
+          </div>
+          <div class="cart-item">
+            <span class="qty">1×</span>
+            <span class="info">
+              <span class="name">Snickers</span>
+              <span class="unit">10,00 kr per stk</span>
+            </span>
+            <span class="line-total">10,00 kr</span>
+            <button type="button" class="remove" aria-label="Fjern Snickers">×</button>
+          </div>
+        </div>
+        <div class="cart-total-row">
+          <span class="label">Totalt</span>
+          <span class="total">25,00 kr</span>
+        </div>
+        <div class="cart-actions">
+          <button type="button" class="btn btn-primary btn-lg btn-block">Bekreft kjøp</button>
+          <button type="button" class="btn btn-secondary btn-block">Tøm kurv</button>
+        </div>
+      </section>
+
+      <section class="card recent-card">
+        <div class="card-head">
+          <h3 class="card-title">Siste kjøp</h3>
+        </div>
+        <ul class="recent-list">
+          <li>
+            <span>Snickers <span class="when">· i dag 12:41</span></span>
+            <span class="amount">10,00 kr</span>
+          </li>
+          <li>
+            <span>Cola <span class="when">· i dag 12:40</span></span>
+            <span class="amount">15,00 kr</span>
+          </li>
+          <li>
+            <span>Cola <span class="when">· i går 09:14</span></span>
+            <span class="amount">15,00 kr</span>
+          </li>
+          <li>
+            <span>Cola <span class="when">· 22.12</span></span>
+            <span class="amount">15,00 kr</span>
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>

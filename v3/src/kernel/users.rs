@@ -63,10 +63,41 @@ impl UserList {
         self.users.iter().find(|u| u.id == user_id)
     }
 
+    /// All users, in insertion order (admin user list).
+    pub fn list_all(&self) -> &[User] {
+        &self.users
+    }
+
+    /// Update username and email. Returns false if another user already has
+    /// that username (case-insensitive) — the caller shows an error.
+    pub fn update(&mut self, user_id: i64, username: &str, email: &str) -> bool {
+        if self
+            .users
+            .iter()
+            .any(|u| u.id != user_id && u.username.eq_ignore_ascii_case(username))
+        {
+            return false;
+        }
+        if let Some(user) = self.users.iter_mut().find(|u| u.id == user_id) {
+            user.username = username.to_string();
+            user.email = email.to_string();
+            true
+        } else {
+            false
+        }
+    }
+
     /// Deactivate a user. No-op if user not found (defensive against stale ids).
     pub fn deactivate(&mut self, user_id: i64) {
         if let Some(user) = self.users.iter_mut().find(|u| u.id == user_id) {
             user.active = false;
+        }
+    }
+
+    /// Re-activate a previously deactivated user. No-op if not found.
+    pub fn activate(&mut self, user_id: i64) {
+        if let Some(user) = self.users.iter_mut().find(|u| u.id == user_id) {
+            user.active = true;
         }
     }
 
@@ -79,6 +110,20 @@ impl UserList {
             .find(|u| u.id == user_id)
             .unwrap_or_else(|| panic!("user {user_id} not found"));
         user.balance += delta;
+    }
+
+    /// Find active users whose username starts with query (case-insensitive).
+    /// Used for login autocomplete.
+    pub fn search_prefix(&self, query: &str, limit: usize) -> Vec<&User> {
+        if query.is_empty() {
+            return Vec::new();
+        }
+        let q = query.to_lowercase();
+        self.users
+            .iter()
+            .filter(|u| u.active && u.username.to_lowercase().starts_with(&q))
+            .take(limit)
+            .collect()
     }
 
     /// Sum of all users' balances (positive + negative).
@@ -194,5 +239,44 @@ mod tests {
         let id2 = u2.id;
         list.adjust_balance(id2, dec!(50.00), "innskudd");
         assert_eq!(list.get_total_debt(), dec!(-30.00));
+    }
+
+    #[test]
+    fn test_list_all_returns_all_users() {
+        let mut list = UserList::new();
+        list.add("ola", "");
+        list.add("kari", "");
+        assert_eq!(list.list_all().len(), 2);
+    }
+
+    #[test]
+    fn test_update_user_changes_username_and_email() {
+        let mut list = UserList::new();
+        let user = list.add("ola", "old@example.com");
+        let id = user.id;
+        assert!(list.update(id, "ola2", "new@example.com"));
+        let found = list.find("ola2").unwrap();
+        assert_eq!(found.email, "new@example.com");
+        assert!(list.find("ola").is_none());
+    }
+
+    #[test]
+    fn test_update_user_duplicate_username_rejected() {
+        let mut list = UserList::new();
+        let u1 = list.add("ola", "");
+        let id1 = u1.id;
+        list.add("kari", "");
+        assert!(!list.update(id1, "KARI", ""), "duplicate username (case-insensitive) must be rejected");
+        assert_eq!(list.find_by_id(id1).unwrap().username, "ola");
+    }
+
+    #[test]
+    fn test_activate_user_reactivates() {
+        let mut list = UserList::new();
+        let user = list.add("ola", "");
+        let id = user.id;
+        list.deactivate(id);
+        list.activate(id);
+        assert!(list.find_by_id(id).unwrap().active);
     }
 }

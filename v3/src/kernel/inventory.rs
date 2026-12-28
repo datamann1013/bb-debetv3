@@ -106,6 +106,14 @@ impl Storage {
             .min_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)))
     }
 
+    /// Find the newest lot for a product regardless of remaining count (for display after sellout).
+    pub fn latest_lot_for_product(&self, product_id: i64) -> Option<&InventoryLot> {
+        self.lots
+            .iter()
+            .filter(|l| l.product_id == product_id)
+            .max_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)))
+    }
+
     /// Add count back to a product's newest lot (for cart return).
     pub fn add_to_newest_lot(&mut self, product_id: i64, count: i32) {
         if let Some(lot) = self.lots.iter_mut()
@@ -116,13 +124,13 @@ impl Storage {
         }
     }
 
-    /// Find all lots for a product, sorted oldest-first (FIFO order).
-    #[allow(dead_code)]
-    fn lots_for_product_sorted(&self, product_id: i64) -> Vec<&InventoryLot> {
+    /// All lots for a product, sorted oldest-first (FIFO order).
+    /// Includes empty lots — admin views show the full lot history.
+    pub fn lots_for_product(&self, product_id: i64) -> Vec<&InventoryLot> {
         let mut lots: Vec<&InventoryLot> = self
             .lots
             .iter()
-            .filter(|l| l.product_id == product_id && l.count > 0)
+            .filter(|l| l.product_id == product_id)
             .collect();
         lots.sort_by(|a, b| {
             a.created_at
@@ -130,6 +138,28 @@ impl Storage {
                 .then(a.id.cmp(&b.id))
         });
         lots
+    }
+
+    /// Rename a product and/or change its pant. Returns false if not found.
+    /// Category mapping (keyed by name) is kept in sync by `Kernel::update_product`.
+    pub fn update_product(&mut self, product_id: i64, name: &str, pant: Decimal) -> bool {
+        if let Some(product) = self.products.iter_mut().find(|p| p.id == product_id) {
+            product.name = name.to_string();
+            product.pant = pant;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Set a product's category id (kept in sync with CategoryDict by Kernel).
+    pub fn set_product_category(&mut self, product_id: i64, category_id: Option<i64>) -> bool {
+        if let Some(product) = self.products.iter_mut().find(|p| p.id == product_id) {
+            product.category_id = category_id;
+            true
+        } else {
+            false
+        }
     }
 
     /// Decrement inventory using FIFO (oldest lot first).
@@ -304,5 +334,51 @@ mod tests {
         storage.archive_product(pid);
         let active: Vec<_> = storage.get_products().iter().filter(|p| !p.archived).collect();
         assert!(active.iter().all(|p| p.id != pid));
+    }
+
+    #[test]
+    fn test_latest_lot_survives_sellout() {
+        let mut storage = Storage::new();
+        let pid = setup_cola(&mut storage, 2);
+        storage.decrement_fifo(pid, 2);
+        assert!(storage.first_lot_for_product(pid).is_none());
+        assert!(storage.latest_lot_for_product(pid).is_some());
+    }
+
+    #[test]
+    fn test_lots_for_product_oldest_first_includes_empty() {
+        let mut storage = Storage::new();
+        let p = storage.add_product("Cola", dec!(10.00), dec!(15.00), Decimal::ZERO);
+        let pid = p.id;
+        storage.add_lot(pid, dec!(10.00), dec!(15.00), 3);
+        storage.add_lot(pid, dec!(12.00), dec!(17.00), 2);
+        storage.decrement_fifo(pid, 3); // empties the first lot
+        let lots = storage.lots_for_product(pid);
+        assert_eq!(lots.len(), 2, "empty lots must still be listed");
+        assert_eq!(lots[0].buy_price, dec!(10.00), "oldest lot first");
+        assert_eq!(lots[0].count, 0);
+    }
+
+    #[test]
+    fn test_update_product_renames_and_sets_pant() {
+        let mut storage = Storage::new();
+        let p = storage.add_product("Cola", dec!(10.00), dec!(15.00), Decimal::ZERO);
+        let pid = p.id;
+        assert!(storage.update_product(pid, "Cola Zero", dec!(2.50)));
+        let updated = storage.find_product_by_id(pid).unwrap();
+        assert_eq!(updated.name, "Cola Zero");
+        assert_eq!(updated.pant, dec!(2.50));
+        assert!(!storage.update_product(999, "X", Decimal::ZERO));
+    }
+
+    #[test]
+    fn test_set_product_category() {
+        let mut storage = Storage::new();
+        let p = storage.add_product("Cola", dec!(10.00), dec!(15.00), Decimal::ZERO);
+        let pid = p.id;
+        assert!(storage.set_product_category(pid, Some(7)));
+        assert_eq!(storage.find_product_by_id(pid).unwrap().category_id, Some(7));
+        assert!(storage.set_product_category(pid, None));
+        assert_eq!(storage.find_product_by_id(pid).unwrap().category_id, None);
     }
 }

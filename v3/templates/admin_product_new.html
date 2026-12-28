@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Ny vare — BBdebet{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block content %}
+<div class="admin-shell">
+    {% include "partials/admin_sidebar.html" %}
+
+    <main class="admin-main">
+        <header class="page-head">
+            <div>
+                <h1 class="page-title">Ny vare</h1>
+                <p class="page-sub">Opprett vare og første lagerbeholdning</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-ghost" href="/admin/storage">← Tilbake</a>
+            </div>
+        </header>
+
+        {% if let Some(e) = error %}
+        <div class="callout warn" role="alert" style="margin-bottom: 1rem;"><span>{{ e }}</span></div>
+        {% endif %}
+
+        <div class="card" style="max-width: 640px;">
+            <div class="card-head"><h2 class="card-title">Vare</h2></div>
+            <div class="card-body">
+                <form method="post" action="/admin/storage/new">
+                    <div class="form-grid">
+                        <div class="field span-2">
+                            <label for="name">Navn</label>
+                            <input type="text" id="name" name="name" value="{{ name }}" required autofocus>
+                        </div>
+                        <div class="field span-2">
+                            <label for="category">Kategori</label>
+                            <select id="category" name="category">
+                                <option value="">Ingen kategori</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}"{% if cat.id == selected_category %} selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="buy_price">Innkjøpspris</label>
+                            <input type="text" id="buy_price" name="buy_price" value="{{ buy_price }}" placeholder="10,00" required>
+                        </div>
+                        <div class="field">
+                            <label for="sell_price">Salgspris</label>
+                            <input type="text" id="sell_price" name="sell_price" value="{{ sell_price }}" placeholder="15,00" required>
+                            <p class="hint">Lavere salgspris enn innkjøp er tillatt (negativ avanse).</p>
+                        </div>
+                        <div class="field">
+                            <label for="pant">Pant</label>
+                            <input type="text" id="pant" name="pant" value="{{ pant }}" placeholder="0,00">
+                        </div>
+                        <div class="field">
+                            <label for="count">Antall</label>
+                            <input type="text" id="count" name="count" value="{{ count }}" placeholder="0" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Opprett vare</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

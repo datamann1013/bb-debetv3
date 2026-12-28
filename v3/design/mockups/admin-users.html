@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brukere — BBdebet Admin</title>
+  <link rel="stylesheet" href="../../static/css/pico.min.css">
+  <link rel="stylesheet" href="shared/design-system.css">
+</head>
+<body class="admin">
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12.6 2c.6 3.2-1.6 5-3.1 6.6C8 10.2 7 12 7 14a5 5 0 0 0 10 0c0-1.6-.7-3.2-1.9-4.4-.5.8-1.2 1.4-2 1.6.8-2.4.7-5.7-.5-9.2z"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">BBdebet</span>
+          <span class="brand-sub">Admin</span>
+        </span>
+      </a>
+
+      <nav class="nav-group" aria-label="Kiosk">
+        <span class="nav-label">Kiosk</span>
+        <a class="nav-link" href="admin-sales.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg> Salgshistorikk</a>
+        <a class="nav-link" href="admin-storage.html"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> Lager</a>
+        <a class="nav-link active" href="admin-users.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3-5.5 6.5-5.5s6 1.9 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.8.8 2.8 2.6 3 5.2"/></svg> Brukere</a>
+        <a class="nav-link" href="admin-categories.html"><svg viewBox="0 0 24 24"><path d="M20 12.5 12.5 20 4 11.5V4h7.5L20 12.5z"/><circle cx="8" cy="8" r="1.3"/></svg> Kategorier</a>
+        <a class="nav-link" href="admin-accounting.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg> Regnskap</a>
+        <a class="nav-link" href="admin-stocktaking.html"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12l2.3 2.3 4.2-4.2"/></svg> Varetelling</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="System">
+        <span class="nav-label">System</span>
+        <a class="nav-link" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg> Eksport</a>
+        <a class="nav-link" href="admin-settings.html"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg> Innstillinger</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="nav-link" href="purchase.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg> Til kiosken</a>
+        <a class="nav-link" href="login.html"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Logg ut</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Brukere</h1>
+          <p class="page-sub">Konti og saldo i debetboka</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-yellow">+ Ny bruker</button>
+        </div>
+      </header>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Aktive brukere</div>
+          <div class="stat-value">4</div>
+          <div class="stat-sub">1 deaktivert</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Til gode</div>
+          <div class="stat-value positive">160,00 kr</div>
+          <div class="stat-sub">Positiv saldo</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Skylder</div>
+          <div class="stat-value negative">-55,00 kr</div>
+          <div class="stat-sub">Negativ saldo</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Netto</div>
+          <div class="stat-value">105,00 kr</div>
+          <div class="stat-sub">Aktive brukere</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips">
+          <button type="button" class="chip active">Alle <span style="opacity:.7">5</span></button>
+          <button type="button" class="chip">Aktive <span style="opacity:.7">4</span></button>
+          <button type="button" class="chip">Deaktiverte <span style="opacity:.7">1</span></button>
+        </div>
+        <div class="field search">
+          <input type="search" placeholder="Søk brukernavn eller e-post …" aria-label="Søk bruker">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" style="min-width: 720px;">
+          <thead>
+            <tr>
+              <th>Bruker</th>
+              <th class="num">Saldo</th>
+              <th>Status</th>
+              <th>Siste kjøp</th>
+              <th class="num">Handling</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="cell-main">
+                  <span class="avatar">O</span>
+                  <div><div class="cell-title">ola</div><div class="cell-sub">ola@biørneblæs.no</div></div>
+                </div>
+              </td>
+              <td class="num strong" style="color: var(--bb-danger);">-55,00 kr</td>
+              <td><span class="badge badge-success">Aktiv</span></td>
+              <td class="muted">i dag 12:41</td>
+              <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Juster saldo</button><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-ghost btn-sm">Deaktiver</button></div></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cell-main">
+                  <span class="avatar">K</span>
+                  <div><div class="cell-title">kari</div><div class="cell-sub">kari@biørneblæs.no</div></div>
+                </div>
+              </td>
+              <td class="num strong muted">0,00 kr</td>
+              <td><span class="badge badge-success">Aktiv</span></td>
+              <td class="muted">i dag 11:05</td>
+              <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Juster saldo</button><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-ghost btn-sm">Deaktiver</button></div></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cell-main">
+                  <span class="avatar">P</span>
+                  <div><div class="cell-title">per</div><div class="cell-sub">per@biørneblæs.no</div></div>
+                </div>
+              </td>
+              <td class="num strong" style="color: var(--bb-success);">120,00 kr</td>
+              <td><span class="badge badge-success">Aktiv</span></td>
+              <td class="muted">22.12</td>
+              <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Juster saldo</button><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-ghost btn-sm">Deaktiver</button></div></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cell-main">
+                  <span class="avatar">I</span>
+                  <div><div class="cell-title">ingrid</div><div class="cell-sub">ingrid@biørneblæs.no</div></div>
+                </div>
+              </td>
+              <td class="num strong" style="color: var(--bb-success);">40,00 kr</td>
+              <td><span class="badge badge-success">Aktiv</span></td>
+              <td class="muted">21.12</td>
+              <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Juster saldo</button><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-ghost btn-sm">Deaktiver</button></div></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cell-main">
+                  <span class="avatar muted">L</span>
+                  <div><div class="cell-title muted">lars</div><div class="cell-sub">lars@biørneblæs.no</div></div>
+                </div>
+              </td>
+              <td class="num muted">-20,00 kr</td>
+              <td><span class="badge badge-neutral">Deaktivert</span></td>
+              <td class="muted">14.11</td>
+              <td><div class="row-actions"><button class="btn btn-secondary btn-sm">Juster saldo</button><button class="btn btn-secondary btn-sm">Endre</button><button class="btn btn-secondary btn-sm">Aktiver</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="page-sub" style="margin-top: .9rem;">
+        Deaktiverte brukere slettes aldri — salgshistorikken refererer til dem. De holdes utenfor summene over.
+      </p>
+    </main>
+  </div>
+</body>
+</html>

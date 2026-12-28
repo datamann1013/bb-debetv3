@@ -1,0 +1,3 @@
+/* Canonical design system lives in the app: /static/css/kiosk.css
+   This file only forwards so mockups and the app share one source of truth. */
+@import url("../../../static/css/kiosk.css");

@@ -11,7 +11,7 @@ Refererer til `logic.md` for spesifikasjon. Hver test knyttes til en flow eller 
 |---|---|---|
 | **Enhetstester** | Rust innebygd `#[test]` + `cargo test` | Ingen ekstra avhengighet. `pretty_assertions` i `[dev-dependencies]` for bedre diff-output |
 | **Integrasjonstester (HTTP)** | `reqwest` + `tower::ServiceExt::oneshot` | Kjører axum-appen med temp SQLite-fil. Ingen ekte nettverk. Raskt |
-| **E2E (browser)** | Playwright Rust bindings (`playwright` crate) | Krever Playwright-driver (Node) installert. Trenger ekte nettleser. Tregt, få tester |
+| **E2E (browser)** | `headless_chrome` crate | Krever ekte nettleser: `CHROME_PATH` eller Playwright-cache (`~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`). Testene serialiseres med `BROWSER_LOCK` — parallelle Chromium-instanser er ustabilt |
 
 ### Playwright-oppsett
 
@@ -71,6 +71,9 @@ test_get_total_sell_value_multiple_lots
 test_get_total_buy_value_multiple_lots
 test_zero_count_product_not_removed  # pain point #6
 test_archived_product_excluded_from_kiosk_view
+test_lots_for_product_oldest_first_includes_empty   # fase 2
+test_update_product_renames_and_sets_pant           # fase 2
+test_set_product_category                           # fase 2
 ```
 
 ### `kernel::transactions` (kjøp, debiter, krediter)
@@ -87,6 +90,7 @@ test_glass_user_purchase_no_user_id
 test_return_cart_to_inventory_on_shutdown          # beslutning C
 test_purchase_nonexistent_product_fails
 test_purchase_zero_stock_fails
+test_new_adjustment_logs_transaction               # fase 2: admin saldojustering
 ```
 
 ### `kernel::users`
@@ -102,6 +106,19 @@ test_adjust_balance_positive
 test_adjust_balance_negative
 test_get_total_balance
 test_get_total_debt
+test_list_all_returns_all_users                    # fase 2
+test_update_user_changes_username_and_email        # fase 2
+test_update_user_duplicate_username_rejected       # fase 2
+test_activate_user_reactivates                     # fase 2
+```
+
+### `kernel` (tverrgående — mod.rs)
+
+```
+test_assign_product_category_syncs_storage_and_dict   # fase 2
+test_update_product_renames_and_remaps_category       # fase 2
+test_purchase_records_category_snapshot               # regresjon: Sale.category_id_at_sale
+test_adjust_user_balance_adjusts_and_logs             # fase 2: justering + Adjustment-transaksjon
 ```
 
 ### `kernel::categories`
@@ -116,6 +133,10 @@ test_delete_category_removes_mappings
 test_rename_category
 test_fuzzy_find_product_matches
 test_fuzzy_find_no_match_returns_empty
+test_list_all_returns_all_categories               # fase 2
+test_set_color_changes_color                       # fase 2
+test_rename_product_moves_mapping                  # fase 2
+test_unassign_product_removes_mapping              # fase 2
 ```
 
 ### `kernel::losses` (svinn, avskritning, surplus)
@@ -201,8 +222,10 @@ test_purchase_flow_end_to_end                     # login → add → confirm �
 ```
 test_admin_add_product
 test_admin_add_product_invalid_price_rejected
+test_admin_add_product_requires_admin              # fase 2: guard
 test_admin_edit_product_name
 test_admin_add_inventory_lot_existing_product
+test_admin_storage_filter_by_category_and_search   # fase 2: chips + søk
 test_admin_stocktaking_lists_all_products_including_zero    # pain point #6
 test_admin_stocktiming_submits_counts
 test_admin_deviation_view_shows_diffs
@@ -217,8 +240,12 @@ test_admin_direct_avskrivning_entry               # flow 5.6
 
 ```
 test_admin_add_user
+test_admin_add_user_duplicate_rejected             # fase 2
+test_admin_edit_user                               # fase 2
 test_admin_edit_user_balance_with_reason
+test_admin_activate_user                           # fase 2
 test_admin_deactivate_user
+test_admin_users_requires_admin                    # fase 2: guard
 ```
 
 ### Admin: kategorier
@@ -272,6 +299,8 @@ Få, kritiske flyter. Trenger ekte nettleser.
 
 ```
 e2e_login_autocomplete_and_buy                    # flow 1 + 2 — pain points #1, #2
+e2e_admin_storage_shows_zero_count                # flow 3 (delvis) — pain point #6
+e2e_glass_user_login                              # flow 1.6
 e2e_admin_stocktaking_and_deviation_classification # flow 3
 e2e_admin_accounting_export                       # flow 5 + 7
 ```

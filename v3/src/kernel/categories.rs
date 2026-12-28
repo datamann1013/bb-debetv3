@@ -77,6 +77,30 @@ impl CategoryDict {
         }
     }
 
+    /// All categories, in creation order (admin category list).
+    pub fn list_all(&self) -> &[Category] {
+        &self.categories
+    }
+
+    /// Change a category's color. No-op if category not found.
+    pub fn set_color(&mut self, category_id: i64, color: &str) {
+        if let Some(cat) = self.categories.iter_mut().find(|c| c.id == category_id) {
+            cat.color = color.to_string();
+        }
+    }
+
+    /// Move a product's mapping when the product itself is renamed.
+    pub fn rename_product(&mut self, old_name: &str, new_name: &str) {
+        if let Some(cat_id) = self.product_to_category.remove(old_name) {
+            self.product_to_category.insert(new_name.to_string(), cat_id);
+        }
+    }
+
+    /// Remove a product's category mapping (product deleted or uncategorized).
+    pub fn unassign_product(&mut self, product_name: &str) {
+        self.product_to_category.remove(product_name);
+    }
+
     /// Fuzzy-find product names that match the query.
     /// Matches if the query is a case-insensitive substring, or
     /// if the normalized Levenshtein similarity is above 0.6.
@@ -191,5 +215,40 @@ mod tests {
         dict.assign_product_to_category("Cola", cat.id);
         let matches = dict.fuzzy_find("xyz123");
         assert!(matches.is_empty());
+    }
+
+    #[test]
+    fn test_list_all_returns_all_categories() {
+        let mut dict = CategoryDict::new();
+        dict.create_category("Drikke", "#FF0000");
+        dict.create_category("Snacks", "#00FF00");
+        assert_eq!(dict.list_all().len(), 2);
+    }
+
+    #[test]
+    fn test_set_color_changes_color() {
+        let mut dict = CategoryDict::new();
+        let cat = dict.create_category("Drikke", "#FF0000");
+        dict.set_color(cat.id, "#0000FF");
+        assert_eq!(dict.list_all()[0].color, "#0000FF");
+    }
+
+    #[test]
+    fn test_rename_product_moves_mapping() {
+        let mut dict = CategoryDict::new();
+        let cat = dict.create_category("Drikke", "#FF0000");
+        dict.assign_product_to_category("Cola", cat.id);
+        dict.rename_product("Cola", "Cola Zero");
+        assert!(dict.get_product_category("Cola").is_none());
+        assert_eq!(dict.get_product_category("Cola Zero").unwrap().id, cat.id);
+    }
+
+    #[test]
+    fn test_unassign_product_removes_mapping() {
+        let mut dict = CategoryDict::new();
+        let cat = dict.create_category("Drikke", "#FF0000");
+        dict.assign_product_to_category("Cola", cat.id);
+        dict.unassign_product("Cola");
+        assert!(dict.get_product_category("Cola").is_none());
     }
 }

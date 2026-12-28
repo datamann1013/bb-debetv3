@@ -1,26 +1,15 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="no" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}BBdebet{% endblock %}</title>
-    {# shortcut: CDN for htmx — replace with local file for offline kiosk #}
-    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
-    <style>
-        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto; padding: 1rem; }
-        button { font-size: 1.1rem; padding: 0.5rem 1rem; margin: 0.25rem; cursor: pointer; }
-        button:disabled { opacity: 0.4; cursor: default; }
-        .product-btn { display: inline-block; }
-        .cart { border: 1px solid #ccc; padding: 1rem; margin-top: 1rem; }
-        .error { color: #c00; }
-        .success { color: #070; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
-        .nav { margin-bottom: 1rem; }
-        .nav a { margin-right: 1rem; }
-    </style>
+    <link rel="stylesheet" href="/static/css/pico.min.css">
+    <link rel="stylesheet" href="/static/css/kiosk.css?v=3">
+    <script src="/static/js/htmx.min.js"></script>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
     {% block content %}{% endblock %}
+    {% block scripts %}{% endblock %}
 </body>
 </html>

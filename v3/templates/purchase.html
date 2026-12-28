@@ -1,34 +1,126 @@
 {% extends "base.html" %}
 {% block title %}Kjøp — BBdebet{% endblock %}
+{% block body_class %}kiosk{% endblock %}
 {% block content %}
-<div class="nav">
-    <span>Logget inn: <b>{{ user_name }}</b></span>
-    <span style="margin-left: 2rem;">Saldo: <b>{{ balance }}</b></span>
-    <form method="post" action="/logout" style="display: inline; margin-left: 2rem;">
-        <button type="submit">Logg ut</button>
-    </form>
-</div>
+<header class="kiosk-header">
+    <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12.6 2c.6 3.2-1.6 5-3.1 6.6C8 10.2 7 12 7 14a5 5 0 0 0 10 0c0-1.6-.7-3.2-1.9-4.4-.5.8-1.2 1.4-2 1.6.8-2.4.7-5.7-.5-9.2z"/></svg>
+        </span>
+        <span class="brand-text">
+            <span class="brand-name">BBdebet</span>
+            <span class="brand-sub">Biørneblæs' snacks- og kaffehjørne</span>
+        </span>
+    </div>
+    <div class="kiosk-user">
+        <div class="user-block">
+            <span class="who">Innlogget som <b>{{ user_name }}</b></span>
+            <span class="who">Auto-utlogging etter 60 sek</span>
+        </div>
+        <div class="balance-pill">
+            <span class="label">Saldo</span>
+            {% if balance == "—" %}
+            <span class="amount">{{ balance }}</span>
+            {% else %}
+            <span class="{% if balance.contains('-') %}amount negative{% else %}amount positive{% endif %}">{{ balance }}</span>
+            {% endif %}
+        </div>
+        <form method="post" action="/logout">
+            <button type="submit" class="btn btn-secondary">Logg ut</button>
+        </form>
+    </div>
+</header>
 
-{% if let Some(e) = error %}
-<p class="error">{{ e }}</p>
-{% endif %}
-{% if let Some(s) = success %}
-<p class="success">{{ s }}</p>
-{% endif %}
+<main class="kiosk-main">
+    <div>
+        {% if let Some(e) = error %}
+        <div class="callout warn" role="alert" style="margin-bottom: 1rem;"><span>{{ e }}</span></div>
+        {% endif %}
+        {% if let Some(s) = success %}
+        <div class="callout success" role="status" style="margin-bottom: 1rem;"><span>{{ s }}</span></div>
+        {% endif %}
 
-<h2>Varer</h2>
-<div>
-    {% for product in products %}
-    <form class="product-btn" method="post" action="/cart/add"
-          hx-post="/cart/add" hx-target="#cart" hx-swap="outerHTML">
-        <input type="hidden" name="product_id" value="{{ product.id }}">
-        <button type="submit" {% if product.disabled %}disabled{% endif %}>
-            {{ product.name }} — {{ product.sell_price }}
-            {% if product.disabled %} (tom){% endif %}
-        </button>
-    </form>
-    {% endfor %}
-</div>
+        {% if !favorites.is_empty() %}
+        <section class="section favorites">
+            <div class="section-head">
+                <h2 class="section-title"><span class="star">★</span> Favoritter</h2>
+                <span class="section-note">Dine mest kjøpte varer</span>
+            </div>
+            <div class="product-grid">
+                {% for product in favorites %}
+                <form method="post" action="/cart/add" hx-post="/cart/add" hx-target="#cart" hx-swap="outerHTML" class="product-btn-form">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <button type="submit" class="product-card" {% if product.disabled %}disabled{% endif %}{% if let Some(c) = product.color %} style="--cat: {{ c }}; border-left: 3px solid {{ c }};"{% endif %}>
+                        {% if product.disabled %}<span class="tom-badge">Tom</span>{% endif %}
+                        <span class="product-name">{{ product.name }}</span>
+                        <span class="product-bottom">
+                            <span class="product-price">{{ product.sell_price }}</span>
+                            <span class="product-stock">{{ product.count }} på lager</span>
+                        </span>
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
 
-{% include "partials/cart.html" %}
+        <section class="section">
+            <div class="section-head">
+                <h2 class="section-title">Alle varer</h2>
+                <span class="section-note">{{ products.len() }} varer</span>
+            </div>
+            <div class="product-grid">
+                {% for product in products %}
+                <form method="post" action="/cart/add" hx-post="/cart/add" hx-target="#cart" hx-swap="outerHTML" class="product-btn-form">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <button type="submit" class="product-card" {% if product.disabled %}disabled{% endif %}{% if let Some(c) = product.color %} style="--cat: {{ c }}; border-left: 3px solid {{ c }};"{% endif %}>
+                        {% if product.disabled %}<span class="tom-badge">Tom</span>{% endif %}
+                        <span class="product-name">{{ product.name }}</span>
+                        <span class="product-bottom">
+                            <span class="product-price">{{ product.sell_price }}</span>
+                            <span class="product-stock">{{ product.count }} på lager</span>
+                        </span>
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <aside class="kiosk-side">
+        {% include "partials/cart.html" %}
+
+        {% if !recent_sales.is_empty() %}
+        <section class="card recent-card">
+            <div class="card-head">
+                <h3 class="card-title">Siste kjøp</h3>
+            </div>
+            <ul class="recent-list">
+                {% for sale in recent_sales %}
+                <li>
+                    <span>{{ sale.product_name }}</span>
+                    <span class="amount">{{ sale.price }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </aside>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-logout after 60s inactivity (kiosk mode only — never on admin pages)
+let idleTimer;
+function resetIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+        fetch('/logout', { method: 'POST' }).then(() => window.location = '/');
+    }, 60000);
+}
+document.addEventListener('click', resetIdle);
+document.addEventListener('keydown', resetIdle);
+resetIdle();
+</script>
 {% endblock %}

@@ -116,12 +116,12 @@ pub fn new_purchase(
         users.adjust_balance(uid, -total_price, "purchase");
     }
 
-    let now = 0; // timestamp set by DB layer in real impl
+    let now_ts = now();
     let earnings = (price_paid - buy_price) * Decimal::from(quantity);
 
     let sale = Sale {
         id: NEXT_SALE_ID.fetch_add(1, Ordering::SeqCst),
-        timestamp: now,
+        timestamp: now_ts,
         user_id,
         product_id,
         lot_id,
@@ -132,7 +132,7 @@ pub fn new_purchase(
 
     let transaction = Transaction {
         id: NEXT_TX_ID.fetch_add(1, Ordering::SeqCst),
-        timestamp: now,
+        timestamp: now_ts,
         kind: TransactionKind::Purchase,
         from_user_id: user_id,
         to_user_id: None, // money goes to kiosk, not another user
@@ -143,6 +143,26 @@ pub fn new_purchase(
         sales: vec![sale],
         transactions: vec![transaction],
     })
+}
+
+/// Current unix timestamp (seconds). 0 if clock is before epoch.
+fn now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+/// Create a standalone balance-adjustment transaction (admin saldojustering).
+pub fn new_adjustment(to_user_id: i64, amount: Decimal) -> Transaction {
+    Transaction {
+        id: NEXT_TX_ID.fetch_add(1, Ordering::SeqCst),
+        timestamp: now(),
+        kind: TransactionKind::Adjustment,
+        from_user_id: None,
+        to_user_id: Some(to_user_id),
+        amount,
+    }
 }
 
 /// Return items in cart back to inventory (on shutdown/crash without confirmed purchase).
@@ -281,8 +301,7 @@ mod tests {
         assert_eq!(storage.get_count(pid), 3);
 
         // Shutdown without confirmed purchase — return cart
-        let cart = vec![CartItem { product_id: pid, quantity: 2 }];
-        return_cart_to_inventory(&mut storage, &cart);
+        let cart = vec![CartItem { product_id: pid, quantity: 2 }];        return_cart_to_inventory(&mut storage, &cart);
         assert_eq!(storage.get_count(pid), 5);
     }
 
@@ -309,5 +328,15 @@ mod tests {
 
         let result = new_purchase(&mut storage, &mut users, Some(uid), p.id, 1);
         assert!(matches!(result, Err(PurchaseError::InsufficientStock)));
+    }
+
+    #[test]
+    fn test_new_adjustment_logs_transaction() {
+        let tx = new_adjustment(42, dec!(50.00));
+        assert_eq!(tx.kind, TransactionKind::Adjustment);
+        assert_eq!(tx.to_user_id, Some(42));
+        assert_eq!(tx.from_user_id, None);
+        assert_eq!(tx.amount, dec!(50.00));
+        assert!(tx.timestamp > 0);
     }
 }

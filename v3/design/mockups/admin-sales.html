@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salgshistorikk — BBdebet Admin</title>
+  <link rel="stylesheet" href="../../static/css/pico.min.css">
+  <link rel="stylesheet" href="shared/design-system.css">
+</head>
+<body class="admin">
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12.6 2c.6 3.2-1.6 5-3.1 6.6C8 10.2 7 12 7 14a5 5 0 0 0 10 0c0-1.6-.7-3.2-1.9-4.4-.5.8-1.2 1.4-2 1.6.8-2.4.7-5.7-.5-9.2z"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">BBdebet</span>
+          <span class="brand-sub">Admin</span>
+        </span>
+      </a>
+
+      <nav class="nav-group" aria-label="Kiosk">
+        <span class="nav-label">Kiosk</span>
+        <a class="nav-link active" href="admin-sales.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg> Salgshistorikk</a>
+        <a class="nav-link" href="admin-storage.html"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg> Lager</a>
+        <a class="nav-link" href="admin-users.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3-5.5 6.5-5.5s6 1.9 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.8.8 2.8 2.6 3 5.2"/></svg> Brukere</a>
+        <a class="nav-link" href="admin-categories.html"><svg viewBox="0 0 24 24"><path d="M20 12.5 12.5 20 4 11.5V4h7.5L20 12.5z"/><circle cx="8" cy="8" r="1.3"/></svg> Kategorier</a>
+        <a class="nav-link" href="admin-accounting.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg> Regnskap</a>
+        <a class="nav-link" href="admin-stocktaking.html"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12l2.3 2.3 4.2-4.2"/></svg> Varetelling</a>
+      </nav>
+
+      <nav class="nav-group" aria-label="System">
+        <span class="nav-label">System</span>
+        <a class="nav-link" href="#"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg> Eksport</a>
+        <a class="nav-link" href="admin-settings.html"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg> Innstillinger</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="nav-link" href="purchase.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg> Til kiosken</a>
+        <a class="nav-link" href="login.html"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Logg ut</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Salgshistorikk</h1>
+          <p class="page-sub">Alle registrerte salg dette semesteret</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary">Eksporter CSV</button>
+        </div>
+      </header>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Antall salg</div>
+          <div class="stat-value">24</div>
+          <div class="stat-sub">Siste: i dag 12:41</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Realisert salgspris</div>
+          <div class="stat-value">342,00 kr</div>
+          <div class="stat-sub">Faktisk solgt for</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Realisert avanse</div>
+          <div class="stat-value positive">148,00 kr</div>
+          <div class="stat-sub">Salgspris − innkjøpspris</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Snitt per salg</div>
+          <div class="stat-value">14,25 kr</div>
+          <div class="stat-sub">24 salg</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips">
+          <button type="button" class="chip active">Alle <span style="opacity:.7">24</span></button>
+          <button type="button" class="chip"><span class="dot" style="--c: var(--cat-blue)"></span> Drikke <span style="opacity:.7">16</span></button>
+          <button type="button" class="chip"><span class="dot" style="--c: var(--cat-amber)"></span> Snacks <span style="opacity:.7">8</span></button>
+        </div>
+        <div class="field search">
+          <input type="search" placeholder="Søk bruker eller vare …" aria-label="Søk salg">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" style="min-width: 700px;">
+          <thead>
+            <tr>
+              <th>Tidspunkt</th>
+              <th>Bruker</th>
+              <th>Vare</th>
+              <th>Kategori</th>
+              <th class="num">Pris</th>
+              <th class="num">Avanse</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="muted">26.12 · 12:41</td>
+              <td>ola</td>
+              <td class="strong">Snickers</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-amber)"><span class="dot"></span> Snacks</span></td>
+              <td class="num">10,00 kr</td>
+              <td class="num">5,00 kr</td>
+            </tr>
+            <tr>
+              <td class="muted">26.12 · 12:40</td>
+              <td>ola</td>
+              <td class="strong">Cola</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-blue)"><span class="dot"></span> Drikke</span></td>
+              <td class="num">15,00 kr</td>
+              <td class="num">5,00 kr</td>
+            </tr>
+            <tr>
+              <td class="muted">26.12 · 11:05</td>
+              <td>kari</td>
+              <td class="strong">Kaffe</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-blue)"><span class="dot"></span> Drikke</span></td>
+              <td class="num">10,00 kr</td>
+              <td class="num">7,00 kr</td>
+            </tr>
+            <tr>
+              <td class="muted">25.12 · 09:14</td>
+              <td>ola</td>
+              <td class="strong">Cola</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-blue)"><span class="dot"></span> Drikke</span></td>
+              <td class="num">15,00 kr</td>
+              <td class="num">5,00 kr</td>
+            </tr>
+            <tr>
+              <td class="muted">23.12 · 14:22</td>
+              <td><span class="badge badge-neutral">glass · kontant</span></td>
+              <td class="strong">Cola</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-blue)"><span class="dot"></span> Drikke</span></td>
+              <td class="num">15,00 kr</td>
+              <td class="num">5,00 kr</td>
+            </tr>
+            <tr>
+              <td class="muted">22.12 · 16:48</td>
+              <td>per</td>
+              <td class="strong">Potetgull salt</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-amber)"><span class="dot"></span> Snacks</span></td>
+              <td class="num">20,00 kr</td>
+              <td class="num">8,00 kr</td>
+            </tr>
+            <tr>
+              <td class="muted">22.12 · 10:12</td>
+              <td>ola</td>
+              <td class="strong">Cola</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-blue)"><span class="dot"></span> Drikke</span></td>
+              <td class="num">15,00 kr</td>
+              <td class="num">5,00 kr</td>
+            </tr>
+            <tr>
+              <td class="muted">21.12 · 13:30</td>
+              <td>ingrid</td>
+              <td class="strong">Snickers</td>
+              <td><span class="badge badge-cat" style="--c: var(--cat-amber)"><span class="dot"></span> Snacks</span></td>
+              <td class="num">10,00 kr</td>
+              <td class="num">5,00 kr</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4">Sum viste rader</td>
+              <td class="num">110,00 kr</td>
+              <td class="num">45,00 kr</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <p class="page-sub" style="margin-top: .9rem;">
+        <strong>Realisert</strong> = prisen og innkjøpsprisen på loten som faktisk ble solgt (FIFO).
+        Anslått lagerverdi finner du under <a href="admin-storage.html">Lager</a>.
+      </p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,16 +1,33 @@
-<div id="cart" class="cart">
+<div id="cart" class="cart-card">
+    <div class="cart-head">
+        <h3>Handlekurv</h3>
+        {% if !cart_items.is_empty() %}
+        <span class="count-pill">{{ cart_items.len() }}</span>
+        {% endif %}
+    </div>
     {% if !cart_items.is_empty() %}
-    <h3>Handlekurv</h3>
-    <ul>
+    <div class="cart-items">
         {% for item in cart_items %}
-        <li>{{ item.name }} × {{ item.quantity }} — {{ item.line_total }}</li>
+        <div class="cart-item">
+            <span class="qty">× {{ item.quantity }}</span>
+            <span class="info">
+                <span class="name">{{ item.name }}</span>
+                <span class="unit">{{ item.unit_price }} per stk</span>
+            </span>
+            <span class="line-total">{{ item.line_total }}</span>
+        </div>
         {% endfor %}
-    </ul>
-    <p><b>Total: {{ cart_total }}</b></p>
-    <form method="post" action="/purchase/confirm">
-        <button type="submit">Bekreft kjøp</button>
-    </form>
+    </div>
+    <div class="cart-total-row">
+        <span class="label">Totalt</span>
+        <span class="total">{{ cart_total }}</span>
+    </div>
+    <div class="cart-actions">
+        <form method="post" action="/purchase/confirm">
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Bekreft kjøp</button>
+        </form>
+    </div>
     {% else %}
-    <p>Handlekurven er tom</p>
+    <p class="cart-empty">Handlekurven er tom</p>
     {% endif %}
 </div>

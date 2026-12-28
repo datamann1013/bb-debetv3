@@ -1,0 +1,11 @@
+{% for name in names %}
+<li role="option">
+    <button type="button" class="suggestion-btn"
+            onclick="document.getElementById('login-form').username.value='{{ name }}'; document.getElementById('login-form').submit()">
+        <span class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-3.6 3.2-5.5 7.5-5.5s7.5 1.9 7.5 5.5"/></svg>
+        </span>
+        <span>{{ name }}</span>
+    </button>
+</li>
+{% endfor %}
