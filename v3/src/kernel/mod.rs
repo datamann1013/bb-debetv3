@@ -52,7 +52,13 @@ impl Kernel {
     /// Assign a product to a category (or None), keeping Product.category_id
     /// and the CategoryDict name-mapping in sync. The product id is what the
     /// purchase snapshot reads — both must be updated together.
+    /// Rejects category ids that don't exist (returns false, no partial state).
     pub fn assign_product_category(&mut self, product_id: i64, category_id: Option<i64>) -> bool {
+        if let Some(cid) = category_id {
+            if !self.categories.list_all().iter().any(|c| c.id == cid) {
+                return false;
+            }
+        }
         let Some(product) = self.storage.find_product_by_id(product_id) else {
             return false;
         };
@@ -63,6 +69,32 @@ impl Kernel {
         match category_id {
             Some(cid) => self.categories.assign_product_to_category(&name, cid),
             None => self.categories.unassign_product(&name),
+        }
+        true
+    }
+
+    /// Delete a category and clear the category id on all products that use
+    /// it — products become uncategorized. Sales history keeps its snapshots.
+    pub fn delete_category(&mut self, category_id: i64) -> bool {
+        let Some(cat) = self
+            .categories
+            .list_all()
+            .iter()
+            .find(|c| c.id == category_id)
+            .cloned()
+        else {
+            return false;
+        };
+        self.categories.delete_category(&cat);
+        let affected: Vec<i64> = self
+            .storage
+            .get_products()
+            .iter()
+            .filter(|p| p.category_id == Some(category_id))
+            .map(|p| p.id)
+            .collect();
+        for pid in affected {
+            self.storage.set_product_category(pid, None);
         }
         true
     }
@@ -227,5 +259,29 @@ mod tests {
         assert_eq!(tx.amount, dec!(50.00));
 
         assert!(!k.adjust_user_balance(999, dec!(10.00), "x"), "unknown user must fail");
+    }
+
+    #[test]
+    fn test_assign_to_missing_category_rejected() {
+        let mut k = Kernel::new_with_test_data();
+        let cola_id = k.storage.find_product("Cola").unwrap().id;
+        let before = k.storage.find_product("Cola").unwrap().category_id;
+
+        assert!(!k.assign_product_category(cola_id, Some(999)), "bogus category id must be rejected");
+        assert_eq!(k.storage.find_product("Cola").unwrap().category_id, before, "state must be untouched");
+    }
+
+    #[test]
+    fn test_delete_category_clears_product_category_id() {
+        // Snickers (id 2) uses category Snacks (id 2) in test data.
+        let mut k = Kernel::new_with_test_data();
+        let snacks_id = k.categories.list_all().iter().find(|c| c.name == "Snacks").unwrap().id;
+
+        assert!(k.delete_category(snacks_id));
+        let snickers = k.storage.find_product("Snickers").unwrap();
+        assert_eq!(snickers.category_id, None, "product must become uncategorized");
+        assert!(k.categories.get_product_category("Snickers").is_none(), "dict mapping must be gone");
+        assert!(!k.categories.list_all().iter().any(|c| c.id == snacks_id));
+        assert!(!k.delete_category(999), "unknown category must fail");
     }
 }

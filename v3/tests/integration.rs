@@ -534,3 +534,145 @@ async fn test_static_files_served() {
     let (status, _body) = get_response(state, Method::GET, "/static/css/pico.min.css", None).await;
     assert_eq!(status, StatusCode::OK, "Pico.css should be served");
 }
+
+// === Phase 2: Admin core — kategorier CRUD ===
+
+#[tokio::test]
+async fn test_admin_categories_requires_admin() {
+    let state = test_state();
+    let (status, _body) = get_response(state, Method::GET, "/admin/categories", None).await;
+    assert_eq!(status, StatusCode::SEE_OTHER, "should redirect to admin login");
+}
+
+#[tokio::test]
+async fn test_admin_create_category() {
+    let state = test_state();
+    get_response(state.clone(), Method::POST, "/admin/login", Some("password=admin")).await;
+    let (status, _body) = get_response(
+        state.clone(),
+        Method::POST,
+        "/admin/categories/new",
+        Some("name=Godteri&color=%237bc043&color_custom="),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SEE_OTHER, "should redirect back to categories");
+    let (_status, body) = get_response(state, Method::GET, "/admin/categories", None).await;
+    assert!(body.contains("Godteri"), "new category should be listed");
+}
+
+#[tokio::test]
+async fn test_admin_create_category_duplicate_rejected() {
+    let state = test_state();
+    get_response(state.clone(), Method::POST, "/admin/login", Some("password=admin")).await;
+    // "Drikke" exists in test data — case-insensitive duplicate must be rejected
+    let (status, body) = get_response(
+        state.clone(),
+        Method::POST,
+        "/admin/categories/new",
+        Some("name=drikke&color=%237bc043&color_custom="),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "should re-render with error");
+    assert!(body.contains("finnes allerede"), "should show duplicate error");
+    // only one Drikke in the list
+    let (_status, body) = get_response(state, Method::GET, "/admin/categories", None).await;
+    assert_eq!(body.matches("Drikke").count() + body.matches("drikke").count(), 1);
+}
+
+#[tokio::test]
+async fn test_admin_create_category_invalid_color_rejected() {
+    let state = test_state();
+    get_response(state.clone(), Method::POST, "/admin/login", Some("password=admin")).await;
+    let (status, body) = get_response(
+        state,
+        Method::POST,
+        "/admin/categories/new",
+        Some("name=Godteri&color=&color_custom=zzz"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "should re-render with error");
+    assert!(body.contains("Ugyldig fargekode"), "should show color error");
+}
+
+#[tokio::test]
+async fn test_admin_edit_category() {
+    let state = test_state();
+    get_response(state.clone(), Method::POST, "/admin/login", Some("password=admin")).await;
+    let (status, body) = get_response(
+        state.clone(),
+        Method::GET,
+        "/admin/categories/1/edit",
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.contains("Drikke"), "edit form should prefill name");
+
+    let (status, _body) = get_response(
+        state.clone(),
+        Method::POST,
+        "/admin/categories/1/edit",
+        Some("name=Drikke+Kald&color=%234aa8ff&color_custom="),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SEE_OTHER);
+    let (_status, body) = get_response(state, Method::GET, "/admin/storage", None).await;
+    assert!(body.contains("Drikke Kald"), "renamed category should show on storage");
+}
+
+#[tokio::test]
+async fn test_admin_delete_category_clears_products() {
+    let state = test_state();
+    get_response(state.clone(), Method::POST, "/admin/login", Some("password=admin")).await;
+    // Snacks (id 2) has Snickers in test data
+    let (status, _body) = get_response(
+        state.clone(),
+        Method::POST,
+        "/admin/categories/2/delete",
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::SEE_OTHER);
+    let (_status, body) = get_response(state.clone(), Method::GET, "/admin/categories", None).await;
+    assert!(!body.contains("Snacks"), "deleted category must be gone");
+    // Snickers (product 2) should now show in "Varer uten kategori"
+    let (_status, body) = get_response(state, Method::GET, "/admin/storage", None).await;
+    assert!(body.contains("Uten kategori"), "Snickers must be uncategorized");
+}
+
+#[tokio::test]
+async fn test_admin_assign_product_category() {
+    let state = test_state();
+    get_response(state.clone(), Method::POST, "/admin/login", Some("password=admin")).await;
+    // Move Fanta (id 3) from Drikke to Snacks (id 2) via the product edit form
+    let (status, _body) = get_response(
+        state.clone(),
+        Method::POST,
+        "/admin/storage/3/edit",
+        Some("name=Fanta&category=2&pant=0"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SEE_OTHER);
+    let (_status, body) = get_response(state.clone(), Method::GET, "/admin/storage?cat=2", None).await;
+    assert!(body.contains("Fanta"), "Fanta should appear under Snacks filter");
+    assert!(body.contains("Snickers"), "Snickers still in Snacks");
+    // and no longer under its old category Drikke
+    let (_status, body) = get_response(state, Method::GET, "/admin/storage?cat=1", None).await;
+    assert!(!body.contains("Fanta"), "Fanta must be gone from Drikke filter");
+}
+
+#[tokio::test]
+async fn test_admin_fuzzy_suggest_on_new_product() {
+    let state = test_state();
+    // Typing "cola" should auto-select Drikke via fuzzy match
+    let (status, body) = get_response(
+        state,
+        Method::GET,
+        "/admin/categories/suggest?name=cola&category=",
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.contains("Drikke"), "should suggest Drikke for 'cola'");
+    assert!(body.contains("selected"), "suggested option must be selected");
+}

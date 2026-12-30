@@ -31,12 +31,17 @@
                         </div>
                         <div class="field span-2">
                             <label for="category">Kategori</label>
-                            <select id="category" name="category">
+                            <select id="category" name="category"
+                                    hx-get="/admin/categories/suggest"
+                                    hx-trigger="input changed delay:300ms from:#name"
+                                    hx-target="#category" hx-swap="innerHTML"
+                                    hx-include="#name, #category">
                                 <option value="">Ingen kategori</option>
                                 {% for cat in categories %}
                                 <option value="{{ cat.id }}"{% if cat.id == selected_category %} selected{% endif %}>{{ cat.name }}</option>
                                 {% endfor %}
                             </select>
+                            <p class="hint">Forslag velges automatisk fra lignende varenavn.</p>
                         </div>
                         <div class="field">
                             <label for="buy_price">Innkjøpspris</label>

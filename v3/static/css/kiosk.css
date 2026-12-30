@@ -983,6 +983,15 @@ button.nav-link {
   border-color: #fff;
   box-shadow: 0 0 0 2px var(--st-sunk), 0 0 0 3px var(--st-blue-bright);
 }
+/* radio-input swatches (forms): hide the native radio, reuse selected look */
+.swatch { position: relative; }
+/* Pico sets label:has(input) { width: fit-content } — restore swatch size */
+.swatches label.swatch { display: inline-flex; width: 26px; height: 26px; }
+.swatch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.swatch:has(input:checked) {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--st-sunk), 0 0 0 3px var(--st-blue-bright);
+}
 
 /* Alert / callouts — flat */
 .callout {

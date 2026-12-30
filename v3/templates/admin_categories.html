@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Admin: Kategorier — BBdebet{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block content %}
+<div class="admin-shell">
+    {% include "partials/admin_sidebar.html" %}
+
+    <main class="admin-main">
+        <header class="page-head">
+            <div>
+                <h1 class="page-title">Kategorier</h1>
+                <p class="page-sub">Grupper varer med farger</p>
+            </div>
+        </header>
+
+        {% if let Some(e) = error %}
+        <div class="callout warn" role="alert" style="margin-bottom: 1rem;"><span>{{ e }}</span></div>
+        {% endif %}
+
+        <div class="admin-cols">
+            <div class="stack">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Farge</th>
+                                <th>Kategori</th>
+                                <th class="num">Varer</th>
+                                <th class="num">Handling</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categories %}
+                            <tr>
+                                <td><span class="cat-dot" style="--c: {{ cat.color }}; width: 18px; height: 18px;"></span></td>
+                                <td class="strong">{{ cat.name }}</td>
+                                <td class="num{% if cat.product_count == 0 %} muted{% endif %}">{{ cat.product_count }}</td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="btn btn-secondary btn-sm" href="/admin/categories/{{ cat.id }}/edit">Endre</a>
+                                        <form method="post" action="/admin/categories/{{ cat.id }}/delete">
+                                            <button type="submit" class="btn btn-ghost btn-sm">Slett</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3 class="card-title">Varer uten kategori</h3>
+                        <span class="badge badge-neutral">{{ uncategorized.len() }} varer</span>
+                    </div>
+                    <div class="card-body">
+                        {% if uncategorized.is_empty() %}
+                        <p class="page-sub">Alle varer har en kategori. Nye varer får et automatisk fuzzy-forslag ut fra varenavnet.</p>
+                        {% else %}
+                        <div class="chips">
+                            {% for product in uncategorized %}
+                            <a class="chip" href="/admin/storage/{{ product.id }}/edit">{{ product.name }}</a>
+                            {% endfor %}
+                        </div>
+                        <p class="page-sub" style="margin-top: .6rem;">Klikk en vare for å velge kategori.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <aside class="card">
+                <div class="card-head"><h3 class="card-title">Ny kategori</h3></div>
+                <div class="card-body">
+                    <form method="post" action="/admin/categories/new">
+                        <div class="field">
+                            <label for="cat-name">Navn</label>
+                            <input id="cat-name" type="text" name="name" value="{{ new_name }}" placeholder="F.eks. Pålegg" required>
+                        </div>
+                        <div class="field" style="margin-top: 1rem;">
+                            <label>Farge</label>
+                            <div class="swatches" role="radiogroup" aria-label="Velg farge">
+                                {% for hex in palette %}
+                                <label class="swatch" style="--c: {{ hex }}" title="{{ hex }}">
+                                    <input type="radio" name="color" value="{{ hex }}"{% if loop.first %} checked{% endif %}>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="field" style="margin-top: 1rem;">
+                            <label for="cat-color">Hex <span style="text-transform: none; font-weight: 400;">(valgfritt — overstyrer fargevalget)</span></label>
+                            <input id="cat-color" type="text" name="color_custom" placeholder="#ff0000">
+                        </div>
+                        <button type="submit" class="btn btn-yellow btn-block" style="margin-top: 1.25rem;">Opprett kategori</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </main>
+</div>
+{% endblock %}

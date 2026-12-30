@@ -116,9 +116,11 @@ test_activate_user_reactivates                     # fase 2
 
 ```
 test_assign_product_category_syncs_storage_and_dict   # fase 2
+test_assign_to_missing_category_rejected              # fase 2: ugyldig kategori-id
 test_update_product_renames_and_remaps_category       # fase 2
 test_purchase_records_category_snapshot               # regresjon: Sale.category_id_at_sale
 test_adjust_user_balance_adjusts_and_logs             # fase 2: justering + Adjustment-transaksjon
+test_delete_category_clears_product_category_id       # fase 2: varer blir ukategorisert
 ```
 
 ### `kernel::categories`
@@ -137,6 +139,8 @@ test_list_all_returns_all_categories               # fase 2
 test_set_color_changes_color                       # fase 2
 test_rename_product_moves_mapping                  # fase 2
 test_unassign_product_removes_mapping              # fase 2
+test_is_valid_color_accepts_hex                    # fase 2
+test_is_valid_color_rejects_invalid                # fase 2
 ```
 
 ### `kernel::losses` (svinn, avskritning, surplus)
@@ -251,12 +255,19 @@ test_admin_users_requires_admin                    # fase 2: guard
 ### Admin: kategorier
 
 ```
-test_admin_create_category
-test_admin_assign_product_category
-test_admin_filter_storage_by_category             # pain point #8
-test_admin_sort_sales_history_by_category         # pain point #8
-test_admin_fuzzy_suggest_on_new_product
+test_admin_create_category                          # fase 2
+test_admin_create_category_duplicate_rejected       # fase 2
+test_admin_create_category_invalid_color_rejected   # fase 2
+test_admin_edit_category                            # fase 2
+test_admin_delete_category_clears_products          # fase 2: varer blir "Uten kategori"
+test_admin_categories_requires_admin                # fase 2: guard
+test_admin_assign_product_category                  # fase 2: via vare-skjema
+test_admin_filter_storage_by_category             # pain point #8 (implementert som test_admin_storage_filter_by_category_and_search)
+test_admin_sort_sales_history_by_category         # pain point #8 (fase 2: salgshistorikk)
+test_admin_fuzzy_suggest_on_new_product             # fase 2: htmx autospørring
 ```
+
+Merk: kernel `delete_category` nullstiller `Product.category_id` på alle varer i kategorien; salgshistorikk beholder kategori-snapshot (vises som "(slettet)" senere). Farge valideres som `#RRGGBB` (`categories::is_valid_color`).
 
 ### Admin: regnskap
 

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Admin: Endre kategori — BBdebet{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block content %}
+<div class="admin-shell">
+    {% include "partials/admin_sidebar.html" %}
+
+    <main class="admin-main">
+        <header class="page-head">
+            <div>
+                <h1 class="page-title">{{ name }}</h1>
+                <p class="page-sub">Endre kategori</p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="/admin/categories">Tilbake</a>
+        </header>
+
+        {% if let Some(e) = error %}
+        <div class="callout warn" role="alert" style="margin-bottom: 1rem;"><span>{{ e }}</span></div>
+        {% endif %}
+
+        <div class="card" style="max-width: 560px;">
+            <div class="card-head"><h3 class="card-title">Kategori</h3></div>
+            <div class="card-body">
+                <form method="post" action="/admin/categories/{{ id }}/edit">
+                    <div class="field">
+                        <label for="cat-name">Navn</label>
+                        <input id="cat-name" type="text" name="name" value="{{ name }}" required>
+                    </div>
+                    <div class="field" style="margin-top: 1rem;">
+                        <label>Farge</label>
+                        <div class="swatches" role="radiogroup" aria-label="Velg farge">
+                            {% for hex in palette %}
+                            <label class="swatch" style="--c: {{ hex }}" title="{{ hex }}">
+                                <input type="radio" name="color" value="{{ hex }}"{% if hex.eq_ignore_ascii_case(color.as_str()) %} checked{% endif %}>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="field" style="margin-top: 1rem;">
+                        <label for="cat-color">Hex <span style="text-transform: none; font-weight: 400;">(valgfritt — overstyrer fargevalget)</span></label>
+                        <input id="cat-color" type="text" name="color_custom" placeholder="nåværende: {{ color }}">
+                    </div>
+                    <p class="page-sub" style="margin-top: 1rem;">{{ product_count }} varer bruker denne kategorien.</p>
+                    <button type="submit" class="btn btn-yellow btn-block" style="margin-top: 1.25rem;">Lagre endringer</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

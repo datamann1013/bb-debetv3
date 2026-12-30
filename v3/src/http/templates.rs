@@ -149,6 +149,56 @@ pub struct AdminUserEditView {
     pub active: bool,
 }
 
+/// Palette shown as swatches in category forms (matches --cat-* CSS vars).
+pub const COLOR_PALETTE: [&str; 8] = [
+    "#4aa8ff", "#f2b01e", "#7bc043", "#b06cf0", "#f062a4", "#2fc4c4", "#ff7a2f", "#8f98a0",
+];
+
+/// Admin categories page: list + "ny kategori" form + uncategorized products.
+#[derive(Template)]
+#[template(path = "admin_categories.html")]
+pub struct AdminCategoriesView {
+    pub active_page: &'static str,
+    pub error: Option<String>,
+    pub new_name: String,
+    pub palette: Vec<String>,
+    pub categories: Vec<CategoryRowView>,
+    pub uncategorized: Vec<SimpleProductRef>,
+}
+
+pub struct CategoryRowView {
+    pub id: i64,
+    pub name: String,
+    pub color: String,
+    pub product_count: usize,
+}
+
+pub struct SimpleProductRef {
+    pub id: i64,
+    pub name: String,
+}
+
+/// Admin "edit category" page: rename + recolor.
+#[derive(Template)]
+#[template(path = "admin_category_edit.html")]
+pub struct AdminCategoryEditView {
+    pub active_page: &'static str,
+    pub error: Option<String>,
+    pub id: i64,
+    pub name: String,
+    pub color: String,
+    pub palette: Vec<String>, // palette + current color if not in palette
+    pub product_count: usize,
+}
+
+/// Options fragment for the category `<select>` (htmx fuzzy suggestion).
+#[derive(Template)]
+#[template(path = "partials/category_options.html")]
+pub struct CategoryOptionsView {
+    pub categories: Vec<crate::kernel::categories::Category>,
+    pub selected_category: i64, // 0 = none
+}
+
 // --- View helper structs ---
 
 pub struct ProductView {
@@ -348,6 +398,47 @@ pub fn build_admin_users_view(kernel: &crate::kernel::Kernel) -> AdminUsersView 
         debt_total: money::format_currency(kernel.users.get_total_debt()),
         net_total: money::format_currency(kernel.users.get_total_balance()),
         users,
+    }
+}
+
+/// Build admin categories page view.
+pub fn build_admin_categories_view(
+    kernel: &crate::kernel::Kernel,
+    error: Option<String>,
+    new_name: String,
+) -> AdminCategoriesView {
+    let products: Vec<&Product> = kernel
+        .storage
+        .get_products()
+        .iter()
+        .filter(|p| !p.archived)
+        .collect();
+
+    let categories = kernel
+        .categories
+        .list_all()
+        .iter()
+        .map(|c| CategoryRowView {
+            id: c.id,
+            name: c.name.clone(),
+            color: c.color.clone(),
+            product_count: products.iter().filter(|p| p.category_id == Some(c.id)).count(),
+        })
+        .collect();
+
+    let uncategorized = products
+        .iter()
+        .filter(|p| p.category_id.is_none())
+        .map(|p| SimpleProductRef { id: p.id, name: p.name.clone() })
+        .collect();
+
+    AdminCategoriesView {
+        active_page: "categories",
+        error,
+        new_name,
+        palette: COLOR_PALETTE.iter().map(|s| s.to_string()).collect(),
+        categories,
+        uncategorized,
     }
 }
 

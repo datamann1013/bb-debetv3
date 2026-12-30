@@ -3,6 +3,14 @@ use std::collections::HashMap;
 
 use strsim::normalized_levenshtein;
 
+/// Validate a hex color on the form `#RRGGBB` (for admin form input).
+pub fn is_valid_color(color: &str) -> bool {
+    let bytes = color.as_bytes();
+    bytes.len() == 7
+        && bytes[0] == b'#'
+        && bytes[1..].iter().all(|b| b.is_ascii_hexdigit())
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Category {
     pub id: i64,
@@ -250,5 +258,22 @@ mod tests {
         dict.assign_product_to_category("Cola", cat.id);
         dict.unassign_product("Cola");
         assert!(dict.get_product_category("Cola").is_none());
+    }
+
+    #[test]
+    fn test_is_valid_color_accepts_hex() {
+        assert!(is_valid_color("#FF0000"));
+        assert!(is_valid_color("#3b82f6"));
+        assert!(is_valid_color("#a4d007"));
+    }
+
+    #[test]
+    fn test_is_valid_color_rejects_invalid() {
+        assert!(!is_valid_color("FF0000"), "missing #");
+        assert!(!is_valid_color("#FF00"), "too short");
+        assert!(!is_valid_color("#FF000"), "too short");
+        assert!(!is_valid_color("#FF00000"), "too long");
+        assert!(!is_valid_color("#GG0000"), "not hex");
+        assert!(!is_valid_color(""), "empty");
     }
 }

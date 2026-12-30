@@ -10,6 +10,7 @@ use serde::Deserialize;
 use tower_http::services::ServeDir;
 use tower_http::set_header::SetResponseHeaderLayer;
 
+use crate::kernel::categories as kernel_categories;
 use crate::kernel::money;
 use crate::kernel::transactions::{self, CartItem};
 use crate::kernel::Kernel;
@@ -17,10 +18,11 @@ use rust_decimal::Decimal;
 
 use super::state::{AppState, Session};
 use super::templates::{
-    build_admin_storage_view, build_admin_users_view, build_cart_views, build_favorites,
-    build_product_views, build_recent_sales, calculate_cart_total, AdminLoginView,
-    AdminProductEditView, AdminProductNewView, AdminUserEditView, AdminUserNewView,
-    CartView, LoginView, LotView, PurchaseView, SuggestionsView,
+    build_admin_categories_view, build_admin_storage_view, build_admin_users_view,
+    build_cart_views, build_favorites, build_product_views, build_recent_sales,
+    calculate_cart_total, AdminCategoryEditView, AdminLoginView, AdminProductEditView,
+    AdminProductNewView, AdminUserEditView, AdminUserNewView, CartView,
+    CategoryOptionsView, LoginView, LotView, PurchaseView, SuggestionsView,
 };
 
 /// Build the router with all routes + static file serving.
@@ -48,6 +50,11 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/admin/users/{id}/balance", post(user_balance))
         .route("/admin/users/{id}/deactivate", post(deactivate_user))
         .route("/admin/users/{id}/activate", post(activate_user))
+        .route("/admin/categories", get(admin_categories_page))
+        .route("/admin/categories/new", post(create_category))
+        .route("/admin/categories/{id}/edit", get(edit_category_page).post(edit_category))
+        .route("/admin/categories/{id}/delete", post(delete_category))
+        .route("/admin/categories/suggest", get(suggest_category))
         // Static files (Pico.css, htmx.js, kiosk.css)
         .nest_service("/static", ServeDir::new("static"))
         // Local kiosk app: never let the browser serve stale styles/scripts.
@@ -128,6 +135,19 @@ pub struct EditUserForm {
 pub struct BalanceForm {
     pub amount: String,
     pub reason: String,
+}
+
+#[derive(Deserialize)]
+pub struct CategoryForm {
+    pub name: String,
+    pub color: Option<String>,       // palette swatch radio
+    pub color_custom: Option<String>, // free-text hex, overrides swatch
+}
+
+#[derive(Deserialize, Default)]
+pub struct CategorySuggestQuery {
+    pub name: Option<String>,
+    pub category: Option<String>, // current select value, preserved when no match
 }
 
 // --- Kiosk routes ---
@@ -412,10 +432,16 @@ async fn new_product(
         Ok(c) if c >= 0 => c,
         _ => return render_error(&kernel, "Ugyldig antall".to_string()),
     };
+    let category_id = form.category.trim().parse::<i64>().ok();
+    if let Some(cid) = category_id {
+        if !kernel.categories.list_all().iter().any(|c| c.id == cid) {
+            return render_error(&kernel, "Ukjent kategori".to_string());
+        }
+    }
 
     let product = kernel.storage.add_product(&name, buy, sell, pant);
     kernel.storage.add_lot(product.id, buy, sell, count);
-    if let Some(cid) = form.category.trim().parse::<i64>().ok() {
+    if let Some(cid) = category_id {
         kernel.assign_product_category(product.id, Some(cid));
     }
     drop(kernel);
@@ -507,9 +533,14 @@ async fn edit_product(
         Ok(d) => d,
         Err(e) => return render_error(&kernel, e),
     };
+    let category_id = form.category.trim().parse::<i64>().ok();
+    if let Some(cid) = category_id {
+        if !kernel.categories.list_all().iter().any(|c| c.id == cid) {
+            return render_error(&kernel, "Ukjent kategori".to_string());
+        }
+    }
 
     kernel.update_product(id, &name, pant);
-    let category_id = form.category.trim().parse::<i64>().ok();
     kernel.assign_product_category(id, category_id);
     drop(kernel);
     Redirect::to("/admin/storage").into_response()
@@ -774,6 +805,207 @@ async fn activate_user(
     }
     state.kernel.lock().unwrap().users.activate(id);
     Redirect::to("/admin/users").into_response()
+}
+
+// --- Admin: categories ---
+
+async fn admin_categories_page(State(state): State<Arc<AppState>>) -> axum::response::Response {
+    if let Err(resp) = require_admin(&state) {
+        return resp;
+    }
+    let kernel = state.kernel.lock().unwrap();
+    let view = build_admin_categories_view(&kernel, None, String::new());
+    Html(view.render().unwrap()).into_response()
+}
+
+/// Resolve the chosen color: custom hex wins over the palette swatch.
+fn resolve_category_color(form: &CategoryForm) -> Result<String, String> {
+    let custom = form.color_custom.as_deref().unwrap_or("").trim();
+    if !custom.is_empty() {
+        let normalized = if custom.starts_with('#') {
+            custom.to_string()
+        } else {
+            format!("#{custom}")
+        };
+        if !kernel_categories::is_valid_color(&normalized) {
+            return Err(format!("Ugyldig fargekode: «{custom}» — bruk #RRGGBB"));
+        }
+        return Ok(normalized.to_uppercase());
+    }
+    let swatch = form.color.as_deref().unwrap_or("").trim();
+    if swatch.is_empty() {
+        return Err("Velg en farge".to_string());
+    }
+    Ok(swatch.to_string())
+}
+
+async fn create_category(
+    State(state): State<Arc<AppState>>,
+    Form(form): Form<CategoryForm>,
+) -> axum::response::Response {
+    if let Err(resp) = require_admin(&state) {
+        return resp;
+    }
+
+    let render_error = |kernel: &Kernel, error: String| {
+        let view = build_admin_categories_view(kernel, Some(error), form.name.trim().to_string());
+        Html(view.render().unwrap()).into_response()
+    };
+
+    let mut kernel = state.kernel.lock().unwrap();
+    let name = form.name.trim();
+    if name.is_empty() {
+        return render_error(&kernel, "Kategorien må ha et navn".to_string());
+    }
+    if kernel
+        .categories
+        .list_all()
+        .iter()
+        .any(|c| c.name.eq_ignore_ascii_case(name))
+    {
+        return render_error(&kernel, format!("Kategorien «{name}» finnes allerede"));
+    }
+    let color = match resolve_category_color(&form) {
+        Ok(c) => c,
+        Err(e) => return render_error(&kernel, e),
+    };
+    kernel.categories.create_category(name, &color);
+    drop(kernel);
+    Redirect::to("/admin/categories").into_response()
+}
+
+async fn edit_category_page(
+    State(state): State<Arc<AppState>>,
+    axum::extract::Path(id): axum::extract::Path<i64>,
+) -> axum::response::Response {
+    if let Err(resp) = require_admin(&state) {
+        return resp;
+    }
+    let kernel = state.kernel.lock().unwrap();
+    let Some(cat) = kernel.categories.list_all().iter().find(|c| c.id == id) else {
+        return Redirect::to("/admin/categories").into_response();
+    };
+    let view = build_category_edit_view(
+        &kernel, cat.id, &cat.name, &cat.color, None,
+    );
+    Html(view.render().unwrap()).into_response()
+}
+
+fn build_category_edit_view(
+    kernel: &Kernel,
+    id: i64,
+    name: &str,
+    color: &str,
+    error: Option<String>,
+) -> AdminCategoryEditView {
+    // Include the current color in the palette if it's not one of the swatches.
+    let mut palette: Vec<String> = crate::http::templates::COLOR_PALETTE
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    if !palette.iter().any(|c| c.eq_ignore_ascii_case(color)) {
+        palette.insert(0, color.to_uppercase());
+    }
+    AdminCategoryEditView {
+        active_page: "categories",
+        error,
+        id,
+        name: name.to_string(),
+        color: color.to_uppercase(),
+        palette,
+        product_count: kernel
+            .storage
+            .get_products()
+            .iter()
+            .filter(|p| !p.archived && p.category_id == Some(id))
+            .count(),
+    }
+}
+
+async fn edit_category(
+    State(state): State<Arc<AppState>>,
+    axum::extract::Path(id): axum::extract::Path<i64>,
+    Form(form): Form<CategoryForm>,
+) -> axum::response::Response {
+    if let Err(resp) = require_admin(&state) {
+        return resp;
+    }
+
+    let render_error = |kernel: &Kernel, error: String| {
+        let Some(cat) = kernel.categories.list_all().iter().find(|c| c.id == id) else {
+            return Redirect::to("/admin/categories").into_response();
+        };
+        let view = build_category_edit_view(kernel, cat.id, &form.name, &cat.color, Some(error));
+        Html(view.render().unwrap()).into_response()
+    };
+
+    let mut kernel = state.kernel.lock().unwrap();
+    if !kernel.categories.list_all().iter().any(|c| c.id == id) {
+        return Redirect::to("/admin/categories").into_response();
+    }
+    let name = form.name.trim();
+    if name.is_empty() {
+        return render_error(&kernel, "Kategorien må ha et navn".to_string());
+    }
+    if kernel
+        .categories
+        .list_all()
+        .iter()
+        .any(|c| c.id != id && c.name.eq_ignore_ascii_case(name))
+    {
+        return render_error(&kernel, format!("Kategorien «{name}» finnes allerede"));
+    }
+    let color = match resolve_category_color(&form) {
+        Ok(c) => c,
+        Err(e) => return render_error(&kernel, e),
+    };
+    kernel.categories.rename_category(id, name);
+    kernel.categories.set_color(id, &color);
+    drop(kernel);
+    Redirect::to("/admin/categories").into_response()
+}
+
+async fn delete_category(
+    State(state): State<Arc<AppState>>,
+    axum::extract::Path(id): axum::extract::Path<i64>,
+) -> axum::response::Response {
+    if let Err(resp) = require_admin(&state) {
+        return resp;
+    }
+    let mut kernel = state.kernel.lock().unwrap();
+    kernel.delete_category(id);
+    drop(kernel);
+    Redirect::to("/admin/categories").into_response()
+}
+
+/// htmx fragment: category `<option>` list for the new-product form.
+/// Selects the fuzzy-matched category for the typed product name, else
+/// keeps the user's current selection.
+async fn suggest_category(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<CategorySuggestQuery>,
+) -> axum::response::Response {
+    let kernel = state.kernel.lock().unwrap();
+    let mut selected = query
+        .category
+        .as_deref()
+        .and_then(|c| c.trim().parse::<i64>().ok())
+        .unwrap_or(0);
+
+    let name = query.name.as_deref().unwrap_or("").trim();
+    if !name.is_empty() {
+        if let Some(product_name) = kernel.categories.fuzzy_find(name).first() {
+            if let Some(cat) = kernel.categories.get_product_category(product_name) {
+                selected = cat.id;
+            }
+        }
+    }
+
+    let view = CategoryOptionsView {
+        categories: kernel.categories.list_all().to_vec(),
+        selected_category: selected,
+    };
+    Html(view.render().unwrap()).into_response()
 }
 
 // --- Helpers ---
